@@ -1,6 +1,5 @@
 package com.pawonrisra.app.data.remote.dto
 
-
 import com.google.gson.annotations.SerializedName
 
 data class LoginRequest(
@@ -25,4 +24,18 @@ data class UserDto(
     val email: String,
     val role: String,
     val status: String? = null
+)
+
+data class AuthResponse(
+    val message: String? = null,
+    @SerializedName("access_token")
+    val accessToken: String,
+    @SerializedName("refresh_token")
+    val refreshToken: String,
+    val user: UserDto
+)
+
+data class RefreshResponse(
+    @SerializedName("access_token")
+    val accessToken: String
 )
