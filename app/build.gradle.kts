@@ -51,4 +51,21 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+// Navigation Compose
+    implementation(libs.androidx.navigation.compose)
+
+    // ViewModel Compose
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+
+    // Retrofit & OkHttp (Networking ke REST API)
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.gson)
+    implementation(libs.okhttp)
+    implementation(libs.okhttp.logging.interceptor)
+
+    // Preferences DataStore (Simpan access_token, refresh_token, role)
+    implementation(libs.androidx.datastore.preferences)
+
+    // Coil (Menampilkan gambar produk & bukti pembayaran)
+    implementation(libs.coil.compose)
 }
