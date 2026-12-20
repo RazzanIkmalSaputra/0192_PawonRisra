@@ -3,6 +3,7 @@ package com.pawonrisra.app.data.local
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
@@ -26,4 +27,23 @@ class TokenManager(private val context: Context) {
     val userName: Flow<String?> = context.dataStore.data.map { it[USER_NAME_KEY] }
     val userEmail: Flow<String?> = context.dataStore.data.map { it[USER_EMAIL_KEY] }
 
+    suspend fun saveSession(
+        accessToken: String,
+        refreshToken: String,
+        role: String,
+        name: String,
+        email: String
+    ) {
+        context.dataStore.edit { prefs ->
+            prefs[ACCESS_TOKEN_KEY] = accessToken
+            prefs[REFRESH_TOKEN_KEY] = refreshToken
+            prefs[USER_ROLE_KEY] = role
+            prefs[USER_NAME_KEY] = name
+            prefs[USER_EMAIL_KEY] = email
+        }
+    }
+
+    suspend fun clearSession() {
+        context.dataStore.edit { it.clear() }
+    }
 }
