@@ -1,17 +1,30 @@
 package com.pawonrisra.app.data.remote
 
-
+import com.pawonrisra.app.data.remote.dto.ApiMessageResponse
 import com.pawonrisra.app.data.remote.dto.AuthResponse
+import com.pawonrisra.app.data.remote.dto.CategoryDto
+import com.pawonrisra.app.data.remote.dto.CategoryRequest
 import com.pawonrisra.app.data.remote.dto.LoginRequest
+import com.pawonrisra.app.data.remote.dto.ProductDto
 import com.pawonrisra.app.data.remote.dto.RefreshResponse
 import com.pawonrisra.app.data.remote.dto.RefreshTokenRequest
 import com.pawonrisra.app.data.remote.dto.RegisterRequest
+import okhttp3.MultipartBody
+import okhttp3.RequestBody
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
+import retrofit2.http.GET
+import retrofit2.http.Multipart
 import retrofit2.http.POST
+import retrofit2.http.PUT
+import retrofit2.http.Part
+import retrofit2.http.Path
+import retrofit2.http.Query
 
 interface ApiService {
 
+    // --- AUTH ---
     @POST("auth/register")
     suspend fun register(@Body request: RegisterRequest): Response<AuthResponse>
 
@@ -20,4 +33,56 @@ interface ApiService {
 
     @POST("auth/refresh")
     suspend fun refreshToken(@Body request: RefreshTokenRequest): Response<RefreshResponse>
+
+    // --- CATEGORIES ---
+    @GET("categories")
+    suspend fun getCategories(): Response<List<CategoryDto>>
+
+    @POST("categories")
+    suspend fun createCategory(@Body request: CategoryRequest): Response<CategoryDto>
+
+    @PUT("categories/{id}")
+    suspend fun updateCategory(
+        @Path("id") id: Int,
+        @Body request: CategoryRequest
+    ): Response<CategoryDto>
+
+    @DELETE("categories/{id}")
+    suspend fun deleteCategory(@Path("id") id: Int): Response<ApiMessageResponse>
+
+    // --- PRODUCTS ---
+    @GET("products")
+    suspend fun getProducts(
+        @Query("category_id") categoryId: Int? = null,
+        @Query("search") search: String? = null
+    ): Response<List<ProductDto>>
+
+    @GET("products/{id}")
+    suspend fun getProductById(@Path("id") id: Int): Response<ProductDto>
+
+    @Multipart
+    @POST("products")
+    suspend fun createProduct(
+        @Part("category_id") categoryId: RequestBody,
+        @Part("name") name: RequestBody,
+        @Part("description") description: RequestBody,
+        @Part("price") price: RequestBody,
+        @Part("stock") stock: RequestBody,
+        @Part image: MultipartBody.Part? = null
+    ): Response<ProductDto>
+
+    @Multipart
+    @PUT("products/{id}")
+    suspend fun updateProduct(
+        @Path("id") id: Int,
+        @Part("category_id") categoryId: RequestBody,
+        @Part("name") name: RequestBody,
+        @Part("description") description: RequestBody,
+        @Part("price") price: RequestBody,
+        @Part("stock") stock: RequestBody,
+        @Part image: MultipartBody.Part? = null
+    ): Response<ProductDto>
+
+    @DELETE("products/{id}")
+    suspend fun deleteProduct(@Path("id") id: Int): Response<ApiMessageResponse>
 }
