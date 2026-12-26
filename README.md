@@ -1,16 +1,13 @@
-Pada minggu ke-4, fokus pengembangan adalah menyiapkan pondasi proyek Android menggunakan **Kotlin**, **Jetpack Compose**, arsitektur **MVVM**, serta mengintegrasikan fitur **Autentikasi (Login & Register)** ke backend Node.js/Express (`http://10.0.2.2:3000/api/`).
+## Progress Mingguan (Weekly Progress)
 
-### Fitur & Komponen yang Diselesaikan
-- **Konfigurasi Dependensi & Manifest**:
-  - Menambahkan library Navigation Compose, ViewModel Compose, Retrofit, Gson, OkHttp, Preferences DataStore, dan Coil melalui `libs.versions.toml` dan `build.gradle.kts`.
-  - Mengaktifkan izin `INTERNET` dan `android:usesCleartextTraffic="true"` di `AndroidManifest.xml` untuk akses HTTP lokal dari Android Emulator.
-- **Lapisan Data & Networking (`data/`)**:
-  - `TokenManager.kt` — Penyimpanan sesi pengguna (`access_token`, `refresh_token`, `role`, `name`, `email`) secara persisten menggunakan **Preferences DataStore**.
-  - `AuthModels.kt` — DTO untuk request & response autentikasi (`LoginRequest`, `RegisterRequest`, `RefreshTokenRequest`, `UserDto`, `AuthResponse`, `RefreshResponse`).
-  - `ApiService.kt` — Interface Retrofit untuk endpoint `/api/auth/register`, `/api/auth/login`, dan `/api/auth/refresh`.
-  - `RetrofitClient.kt` — Konfigurasi Retrofit + OkHttp dengan `authInterceptor` (Bearer token) dan `loggingInterceptor`.
-  - `AuthRepository.kt` — Penghubung antara API service dan DataStore dengan penanganan pesan error.
-- **Antarmuka Pengguna & Navigasi (`ui/auth/` & `MainActivity.kt`)**:
-  - `AuthViewModel.kt` — Pengelolaan *state* UI (`Idle`, `Loading`, `Success`, `Error`) menggunakan `StateFlow`.
-  - `LoginScreen.kt` & `RegisterScreen.kt` — Halaman login dan registrasi akun customer.
-  - `MainActivity.kt` — Setup `NavHost` dengan pengalihan halaman berbasis peran (`Admin` → Dashboard Admin, `Customer` → Beranda Customer).
+Berikut adalah linimasa pengembangan proyek **Pawon Risra (Android App)** yang disusun berdasarkan riwayat *git commit*:
+
+### 📅 Minggu 3
+* **Inisialisasi & Setup Proyek** (`commit1`, `commit2`): Setup proyek Android Kotlin dengan Jetpack Compose, konfigurasi dependensi di `libs.versions.toml` dan `build.gradle.kts` (Navigation Compose, ViewModel, Retrofit, Gson, OkHttp, Preferences DataStore, Coil), serta izin `INTERNET` dan `usesCleartextTraffic` pada `AndroidManifest.xml`.
+* **Pondasi Data & Networking Auth** (`commit3`, `commit4`): Pembuatan `TokenManager` berbasis Preferences DataStore untuk manajemen sesi (`access_token`, `refresh_token`, `role`, `name`, `email`), DTO `AuthModels`, interface `ApiService` (endpoint `/auth/register`, `/auth/login`, `/auth/refresh`), dan `RetrofitClient` dengan interceptor Bearer token.
+* **Sistem Autentikasi & Navigasi** (`commit5`, `commit6`): Implementasi `AuthRepository`, `AuthViewModel` berbasis `StateFlow`, halaman `LoginScreen`, `RegisterScreen`, serta konfigurasi `NavHost` di `MainActivity` untuk navigasi berbasis *role* (`Admin` & `Customer`).
+
+### 📅 Minggu 4
+* **Lapisan Data Katalog & Endpoint CRUD** (`commit7`, `commit8`): Pembuatan DTO `ProductModels` (`CategoryDto`, `CategoryRequest`, `ProductDto`, `ApiMessageResponse`), penambahan endpoint CRUD kategori (`/categories`) dan produk (`/products`) termasuk dukungan `@Multipart` upload gambar pada `ApiService`, serta `CatalogRepository` dengan `safeApiCall`.
+* **State Management Katalog** (`commit9`): Pembuatan `CatalogViewModel` dan `CatalogUiState` dengan `StateFlow` untuk mengelola daftar kategori, produk, filter, pencarian, detail produk, serta aksi tambah/hapus data.
+* **Antarmuka Katalog Produk (Customer)** (`commit10`, `commit11`): Pembuatan `CustomerCatalogScreen` dengan fitur pencarian *real-time*, filter kategori (`FilterChip`), daftar produk dengan pemuatan gambar via Coil (`AsyncImage`), format harga Rupiah, informasi stok, tombol keluar, serta integrasi ke `MainActivity`.
