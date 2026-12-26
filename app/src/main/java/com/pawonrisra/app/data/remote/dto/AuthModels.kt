@@ -13,6 +13,11 @@ data class RegisterRequest(
     val password: String
 )
 
+data class RegisterResponse(
+    val message: String,
+    val data: UserDto? = null
+)
+
 data class RefreshTokenRequest(
     @SerializedName("refresh_token")
     val refreshToken: String

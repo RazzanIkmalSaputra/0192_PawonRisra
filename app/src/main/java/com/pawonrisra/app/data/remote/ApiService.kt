@@ -9,6 +9,7 @@ import com.pawonrisra.app.data.remote.dto.ProductDto
 import com.pawonrisra.app.data.remote.dto.RefreshResponse
 import com.pawonrisra.app.data.remote.dto.RefreshTokenRequest
 import com.pawonrisra.app.data.remote.dto.RegisterRequest
+import com.pawonrisra.app.data.remote.dto.RegisterResponse
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import retrofit2.Response
@@ -26,7 +27,7 @@ interface ApiService {
 
     // --- AUTH ---
     @POST("auth/register")
-    suspend fun register(@Body request: RegisterRequest): Response<AuthResponse>
+    suspend fun register(@Body request: RegisterRequest): Response<RegisterResponse>
 
     @POST("auth/login")
     suspend fun login(@Body request: LoginRequest): Response<AuthResponse>
