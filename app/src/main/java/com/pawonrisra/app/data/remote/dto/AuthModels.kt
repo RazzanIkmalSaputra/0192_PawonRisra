@@ -37,10 +37,12 @@ data class AuthResponse(
     val accessToken: String,
     @SerializedName("refresh_token")
     val refreshToken: String,
+    val role: String? = null,
     val user: UserDto
 )
 
 data class RefreshResponse(
+    val message: String? = null,
     @SerializedName("access_token")
     val accessToken: String
 )
