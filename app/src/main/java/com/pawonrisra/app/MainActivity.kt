@@ -1,25 +1,47 @@
 package com.pawonrisra.app
 
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import com.pawonrisra.app.data.local.TokenManager
 import com.pawonrisra.app.data.remote.RetrofitClient
 import com.pawonrisra.app.data.repository.AuthRepository
+import com.pawonrisra.app.data.repository.CatalogRepository
 import com.pawonrisra.app.ui.auth.AuthViewModel
 import com.pawonrisra.app.ui.auth.AuthViewModelFactory
 import com.pawonrisra.app.ui.auth.LoginScreen
 import com.pawonrisra.app.ui.auth.RegisterScreen
+import com.pawonrisra.app.ui.catalog.CatalogViewModel
+import com.pawonrisra.app.ui.catalog.CatalogViewModelFactory
+import com.pawonrisra.app.ui.catalog.CustomerCatalogScreen
+import com.pawonrisra.app.ui.catalog.ProductDetailScreen
+import com.pawonrisra.app.ui.navigation.Routes
+import com.pawonrisra.app.ui.navigation.UserRoles
 import com.pawonrisra.app.ui.theme.PawonRisraTheme
 
 class MainActivity : ComponentActivity() {
@@ -30,70 +52,123 @@ class MainActivity : ComponentActivity() {
         val authRepository = AuthRepository(RetrofitClient.apiService, tokenManager)
         val authViewModelFactory = AuthViewModelFactory(authRepository)
 
+        val catalogRepository = CatalogRepository(RetrofitClient.apiService)
+        val catalogViewModelFactory = CatalogViewModelFactory(catalogRepository)
+
         setContent {
             PawonRisraTheme {
+                val context = LocalContext.current
                 val navController = rememberNavController()
                 val authViewModel: AuthViewModel = viewModel(factory = authViewModelFactory)
+                val catalogViewModel: CatalogViewModel = viewModel(factory = catalogViewModelFactory)
+
                 val userName by authViewModel.userName.collectAsState(initial = null)
+                val catalogUiState by catalogViewModel.uiState.collectAsState()
 
                 NavHost(
                     navController = navController,
-                    startDestination = "login"
+                    startDestination = Routes.AUTH_GRAPH
                 ) {
-                    composable("login") {
-                        LoginScreen(
-                            viewModel = authViewModel,
-                            onLoginSuccess = { role ->
-                                val target = if (role.equals("admin", ignoreCase = true)) "admin_home" else "customer_home"
-                                navController.navigate(target) {
-                                    popUpTo("login") { inclusive = true }
+                    // Grafik Navigasi Umum (Autentikasi)
+                    navigation(
+                        startDestination = Routes.LOGIN,
+                        route = Routes.AUTH_GRAPH
+                    ) {
+                        composable(Routes.LOGIN) {
+                            LoginScreen(
+                                viewModel = authViewModel,
+                                onLoginSuccess = { role ->
+                                    val targetGraph = if (role.equals(UserRoles.ADMIN, ignoreCase = true)) {
+                                        Routes.ADMIN_GRAPH
+                                    } else {
+                                        Routes.CUSTOMER_GRAPH
+                                    }
+                                    navController.navigate(targetGraph) {
+                                        popUpTo(Routes.AUTH_GRAPH) { inclusive = true }
+                                    }
+                                },
+                                onNavigateToRegister = {
+                                    navController.navigate(Routes.REGISTER)
                                 }
-                            },
-                            onNavigateToRegister = {
-                                navController.navigate("register")
-                            }
-                        )
+                            )
+                        }
+
+                        composable(Routes.REGISTER) {
+                            val registerSuccessMessage = stringResource(R.string.register_success_message)
+                            RegisterScreen(
+                                viewModel = authViewModel,
+                                onRegisterSuccess = {
+                                    Toast.makeText(
+                                        context,
+                                        registerSuccessMessage,
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                    navController.navigate(Routes.LOGIN) {
+                                        popUpTo(Routes.REGISTER) { inclusive = true }
+                                    }
+                                },
+                                onNavigateToLogin = {
+                                    navController.popBackStack()
+                                }
+                            )
+                        }
                     }
 
-                    composable("register") {
-                        RegisterScreen(
-                            viewModel = authViewModel,
-                            onRegisterSuccess = { role ->
-                                val target = if (role.equals("admin", ignoreCase = true)) "admin_home" else "customer_home"
-                                navController.navigate(target) {
-                                    popUpTo("login") { inclusive = true }
+                    // Grafik Navigasi Khusus Admin
+                    navigation(
+                        startDestination = Routes.ADMIN_HOME,
+                        route = Routes.ADMIN_GRAPH
+                    ) {
+                        composable(Routes.ADMIN_HOME) {
+                            PlaceholderHomeScreen(
+                                title = stringResource(R.string.admin_dashboard_title),
+                                userName = userName.orEmpty(),
+                                onLogout = {
+                                    authViewModel.logout()
+                                    navController.navigate(Routes.AUTH_GRAPH) {
+                                        popUpTo(Routes.ADMIN_GRAPH) { inclusive = true }
+                                    }
                                 }
-                            },
-                            onNavigateToLogin = {
-                                navController.popBackStack()
-                            }
-                        )
+                            )
+                        }
                     }
 
-                    composable("admin_home") {
-                        PlaceholderHomeScreen(
-                            title = "Dashboard Admin",
-                            userName = userName ?: "Admin",
-                            onLogout = {
-                                authViewModel.logout()
-                                navController.navigate("login") {
-                                    popUpTo("admin_home") { inclusive = true }
-                                }
+                    // Grafik Navigasi Khusus Customer
+                    navigation(
+                        startDestination = Routes.CUSTOMER_HOME,
+                        route = Routes.CUSTOMER_GRAPH
+                    ) {
+                        composable(Routes.CUSTOMER_HOME) {
+                            LaunchedEffect(Unit) {
+                                catalogViewModel.loadCategories()
+                                catalogViewModel.loadProducts()
                             }
-                        )
-                    }
 
-                    composable("customer_home") {
-                        PlaceholderHomeScreen(
-                            title = "Beranda Customer",
-                            userName = userName ?: "Customer",
-                            onLogout = {
-                                authViewModel.logout()
-                                navController.navigate("login") {
-                                    popUpTo("customer_home") { inclusive = true }
+                            CustomerCatalogScreen(
+                                userName = userName.orEmpty(),
+                                viewModel = catalogViewModel,
+                                onProductClick = { product ->
+                                    catalogViewModel.selectProduct(product)
+                                    navController.navigate(Routes.PRODUCT_DETAIL)
+                                },
+                                onLogout = {
+                                    catalogViewModel.clearState()
+                                    authViewModel.logout()
+                                    navController.navigate(Routes.AUTH_GRAPH) {
+                                        popUpTo(Routes.CUSTOMER_GRAPH) { inclusive = true }
+                                    }
                                 }
-                            }
-                        )
+                            )
+                        }
+
+                        composable(Routes.PRODUCT_DETAIL) {
+                            ProductDetailScreen(
+                                product = catalogUiState.selectedProduct,
+                                onBack = {
+                                    navController.popBackStack()
+                                }
+                            )
+                        }
                     }
                 }
             }
@@ -116,11 +191,16 @@ private fun PlaceholderHomeScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(text = title, style = MaterialTheme.typography.headlineMedium)
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(text = "Selamat datang, $userName!", style = MaterialTheme.typography.bodyLarge)
+            if (userName.isNotBlank()) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = stringResource(R.string.greeting_welcome, userName),
+                    style = MaterialTheme.typography.bodyLarge
+                )
+            }
             Spacer(modifier = Modifier.height(24.dp))
             Button(onClick = onLogout) {
-                Text("Keluar (Logout)")
+                Text(stringResource(R.string.action_logout_full))
             }
         }
     }
