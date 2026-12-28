@@ -28,13 +28,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.pawonrisra.app.R
 import com.pawonrisra.app.data.remote.RetrofitClient
 import com.pawonrisra.app.data.remote.dto.ProductDto
-import java.text.NumberFormat
-import java.util.Locale
+import com.pawonrisra.app.ui.util.formatRupiah
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -45,12 +46,12 @@ fun ProductDetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Detail Produk") },
+                title = { Text(stringResource(R.string.product_detail_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Kembali"
+                            contentDescription = stringResource(R.string.action_back)
                         )
                     }
                 }
@@ -65,7 +66,7 @@ fun ProductDetailScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "Data produk tidak tersedia",
+                    text = stringResource(R.string.product_detail_unavailable),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -114,30 +115,21 @@ fun ProductDetailScreen(
                 color = MaterialTheme.colorScheme.primary
             )
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = "Stok: ${product.stock}",
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Text(
-                    text = "Batas min. stok: ${product.minStock}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+            Text(
+                text = stringResource(R.string.product_stock_format, product.stock),
+                style = MaterialTheme.typography.bodyMedium
+            )
 
             HorizontalDivider()
 
             Text(
-                text = "Deskripsi",
+                text = stringResource(R.string.product_description_label),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold
             )
             Text(
-                text = product.description?.takeIf { it.isNotBlank() } ?: "-",
+                text = product.description?.takeIf { it.isNotBlank() }
+                    ?: stringResource(R.string.empty_value_dash),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -145,7 +137,7 @@ fun ProductDetailScreen(
             if (product.attributes.isNotEmpty()) {
                 HorizontalDivider()
                 Text(
-                    text = "Atribut Produk",
+                    text = stringResource(R.string.product_attributes_label),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -178,9 +170,4 @@ fun ProductDetailScreen(
             Spacer(modifier = Modifier.height(16.dp))
         }
     }
-}
-
-private fun formatRupiah(amount: Double): String {
-    val formatter = NumberFormat.getCurrencyInstance(Locale("in", "ID"))
-    return formatter.format(amount).replace(",00", "")
 }
