@@ -1,5 +1,6 @@
 package com.pawonrisra.app.data.remote
 
+import com.pawonrisra.app.data.remote.dto.ApiDataResponse
 import com.pawonrisra.app.data.remote.dto.ApiMessageResponse
 import com.pawonrisra.app.data.remote.dto.AuthResponse
 import com.pawonrisra.app.data.remote.dto.CategoryDto
@@ -37,16 +38,20 @@ interface ApiService {
 
     // --- CATEGORIES ---
     @GET("categories")
-    suspend fun getCategories(): Response<List<CategoryDto>>
+    suspend fun getCategories(
+        @Query("search") search: String? = null
+    ): Response<ApiDataResponse<List<CategoryDto>>>
 
     @POST("categories")
-    suspend fun createCategory(@Body request: CategoryRequest): Response<CategoryDto>
+    suspend fun createCategory(
+        @Body request: CategoryRequest
+    ): Response<ApiDataResponse<CategoryDto>>
 
     @PUT("categories/{id}")
     suspend fun updateCategory(
         @Path("id") id: Int,
         @Body request: CategoryRequest
-    ): Response<CategoryDto>
+    ): Response<ApiDataResponse<CategoryDto>>
 
     @DELETE("categories/{id}")
     suspend fun deleteCategory(@Path("id") id: Int): Response<ApiMessageResponse>
@@ -56,10 +61,7 @@ interface ApiService {
     suspend fun getProducts(
         @Query("category_id") categoryId: Int? = null,
         @Query("search") search: String? = null
-    ): Response<List<ProductDto>>
-
-    @GET("products/{id}")
-    suspend fun getProductById(@Path("id") id: Int): Response<ProductDto>
+    ): Response<ApiDataResponse<List<ProductDto>>>
 
     @Multipart
     @POST("products")
@@ -69,8 +71,10 @@ interface ApiService {
         @Part("description") description: RequestBody,
         @Part("price") price: RequestBody,
         @Part("stock") stock: RequestBody,
+        @Part("min_stock") minStock: RequestBody? = null,
+        @Part("attributes") attributes: RequestBody? = null,
         @Part image: MultipartBody.Part? = null
-    ): Response<ProductDto>
+    ): Response<ApiDataResponse<ProductDto>>
 
     @Multipart
     @PUT("products/{id}")
@@ -81,8 +85,10 @@ interface ApiService {
         @Part("description") description: RequestBody,
         @Part("price") price: RequestBody,
         @Part("stock") stock: RequestBody,
+        @Part("min_stock") minStock: RequestBody? = null,
+        @Part("attributes") attributes: RequestBody? = null,
         @Part image: MultipartBody.Part? = null
-    ): Response<ProductDto>
+    ): Response<ApiDataResponse<ProductDto>>
 
     @DELETE("products/{id}")
     suspend fun deleteProduct(@Path("id") id: Int): Response<ApiMessageResponse>
