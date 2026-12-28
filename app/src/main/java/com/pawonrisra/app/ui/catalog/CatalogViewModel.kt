@@ -3,9 +3,12 @@ package com.pawonrisra.app.ui.catalog
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.pawonrisra.app.R
 import com.pawonrisra.app.data.remote.dto.CategoryDto
 import com.pawonrisra.app.data.remote.dto.ProductDto
 import com.pawonrisra.app.data.repository.CatalogRepository
+import com.pawonrisra.app.ui.util.UiText
+import com.pawonrisra.app.ui.util.toUiText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,8 +22,8 @@ data class CatalogUiState(
     val selectedCategoryId: Int? = null,
     val searchQuery: String = "",
     val selectedProduct: ProductDto? = null,
-    val errorMessage: String? = null,
-    val successMessage: String? = null
+    val errorMessage: UiText? = null,
+    val successMessage: UiText? = null
 )
 
 class CatalogViewModel(private val repository: CatalogRepository) : ViewModel() {
@@ -28,19 +31,19 @@ class CatalogViewModel(private val repository: CatalogRepository) : ViewModel() 
     private val _uiState = MutableStateFlow(CatalogUiState())
     val uiState: StateFlow<CatalogUiState> = _uiState.asStateFlow()
 
-    init {
-        loadCategories()
-        loadProducts()
-    }
-
-    fun loadCategories(search: String = _uiState.value.searchQuery) {
+    fun loadCategories(search: String? = null) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             val result = repository.getCategories(search = search)
             _uiState.update { state ->
                 result.fold(
                     onSuccess = { state.copy(isLoading = false, categories = it) },
-                    onFailure = { state.copy(isLoading = false, errorMessage = it.message) }
+                    onFailure = {
+                        state.copy(
+                            isLoading = false,
+                            errorMessage = it.toUiText(R.string.error_category_load)
+                        )
+                    }
                 )
             }
         }
@@ -63,7 +66,12 @@ class CatalogViewModel(private val repository: CatalogRepository) : ViewModel() 
             _uiState.update { state ->
                 result.fold(
                     onSuccess = { state.copy(isLoading = false, products = it) },
-                    onFailure = { state.copy(isLoading = false, errorMessage = it.message) }
+                    onFailure = {
+                        state.copy(
+                            isLoading = false,
+                            errorMessage = it.toUiText(R.string.error_product_load)
+                        )
+                    }
                 )
             }
         }
@@ -75,7 +83,9 @@ class CatalogViewModel(private val repository: CatalogRepository) : ViewModel() 
 
     fun addCategory(name: String, description: String?) {
         if (name.isBlank()) {
-            _uiState.update { it.copy(errorMessage = "Nama kategori wajib diisi") }
+            _uiState.update {
+                it.copy(errorMessage = UiText.Resource(R.string.error_category_name_empty))
+            }
             return
         }
         viewModelScope.launch {
@@ -83,11 +93,21 @@ class CatalogViewModel(private val repository: CatalogRepository) : ViewModel() 
             val result = repository.createCategory(name, description)
             result.fold(
                 onSuccess = {
-                    _uiState.update { it.copy(isLoading = false, successMessage = "Kategori berhasil ditambahkan") }
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            successMessage = UiText.Resource(R.string.success_category_create)
+                        )
+                    }
                     loadCategories()
                 },
                 onFailure = { err ->
-                    _uiState.update { it.copy(isLoading = false, errorMessage = err.message) }
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = err.toUiText(R.string.error_category_create)
+                        )
+                    }
                 }
             )
         }
@@ -99,11 +119,18 @@ class CatalogViewModel(private val repository: CatalogRepository) : ViewModel() 
             val result = repository.deleteCategory(id)
             result.fold(
                 onSuccess = { msg ->
-                    _uiState.update { it.copy(isLoading = false, successMessage = msg) }
+                    val message = msg?.let { UiText.Dynamic(it) }
+                        ?: UiText.Resource(R.string.success_category_delete)
+                    _uiState.update { it.copy(isLoading = false, successMessage = message) }
                     loadCategories()
                 },
                 onFailure = { err ->
-                    _uiState.update { it.copy(isLoading = false, errorMessage = err.message) }
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = err.toUiText(R.string.error_category_delete)
+                        )
+                    }
                 }
             )
         }
@@ -115,18 +142,25 @@ class CatalogViewModel(private val repository: CatalogRepository) : ViewModel() 
             val result = repository.deleteProduct(id)
             result.fold(
                 onSuccess = { msg ->
+                    val message = msg?.let { UiText.Dynamic(it) }
+                        ?: UiText.Resource(R.string.success_product_delete)
                     _uiState.update { state ->
                         val updatedSelected = if (state.selectedProduct?.id == id) null else state.selectedProduct
                         state.copy(
                             isLoading = false,
                             selectedProduct = updatedSelected,
-                            successMessage = msg
+                            successMessage = message
                         )
                     }
                     loadProducts()
                 },
                 onFailure = { err ->
-                    _uiState.update { it.copy(isLoading = false, errorMessage = err.message) }
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = err.toUiText(R.string.error_product_delete)
+                        )
+                    }
                 }
             )
         }
@@ -134,6 +168,10 @@ class CatalogViewModel(private val repository: CatalogRepository) : ViewModel() 
 
     fun clearMessages() {
         _uiState.update { it.copy(errorMessage = null, successMessage = null) }
+    }
+
+    fun clearState() {
+        _uiState.value = CatalogUiState()
     }
 }
 
