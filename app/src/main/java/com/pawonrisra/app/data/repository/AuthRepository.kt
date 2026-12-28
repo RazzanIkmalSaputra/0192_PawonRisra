@@ -1,6 +1,8 @@
 package com.pawonrisra.app.data.repository
 
 import com.pawonrisra.app.data.local.TokenManager
+import com.pawonrisra.app.data.remote.ApiErrorHelper
+import com.pawonrisra.app.data.remote.ApiException
 import com.pawonrisra.app.data.remote.ApiService
 import com.pawonrisra.app.data.remote.RetrofitClient
 import com.pawonrisra.app.data.remote.dto.AuthResponse
@@ -8,7 +10,6 @@ import com.pawonrisra.app.data.remote.dto.LoginRequest
 import com.pawonrisra.app.data.remote.dto.RegisterRequest
 import com.pawonrisra.app.data.remote.dto.RegisterResponse
 import kotlinx.coroutines.flow.Flow
-import org.json.JSONObject
 
 class AuthRepository(
     private val apiService: ApiService,
@@ -21,50 +22,50 @@ class AuthRepository(
     suspend fun login(email: String, password: String): Result<AuthResponse> {
         return try {
             val response = apiService.login(LoginRequest(email.trim(), password))
-            if (response.isSuccessful && response.body() != null) {
-                val auth = response.body()!!
-                val effectiveRole = auth.role ?: auth.user.role
+            val body = response.body()
+            if (response.isSuccessful && body != null) {
+                val effectiveRole = body.role ?: body.user.role
                 tokenManager.saveSession(
-                    accessToken = auth.accessToken,
-                    refreshToken = auth.refreshToken,
+                    accessToken = body.accessToken,
+                    refreshToken = body.refreshToken,
                     role = effectiveRole,
-                    name = auth.user.name,
-                    email = auth.user.email
+                    name = body.user.name,
+                    email = body.user.email
                 )
-                RetrofitClient.setToken(auth.accessToken)
-                Result.success(auth)
+                RetrofitClient.setToken(body.accessToken)
+                Result.success(body)
             } else {
-                Result.failure(Exception(parseErrorMessage(response.errorBody()?.string(), "Login gagal")))
+                Result.failure(
+                    ApiException(
+                        serverMessage = ApiErrorHelper.parseServerMessage(response.errorBody()?.string())
+                    )
+                )
             }
         } catch (e: Exception) {
-            Result.failure(Exception("Tidak dapat terhubung ke server: ${e.localizedMessage}"))
+            Result.failure(ApiException(isNetworkError = true, detail = e.localizedMessage))
         }
     }
 
     suspend fun register(name: String, email: String, password: String): Result<RegisterResponse> {
         return try {
             val response = apiService.register(RegisterRequest(name.trim(), email.trim(), password))
-            if (response.isSuccessful && response.body() != null) {
-                Result.success(response.body()!!)
+            val body = response.body()
+            if (response.isSuccessful && body != null) {
+                Result.success(body)
             } else {
-                Result.failure(Exception(parseErrorMessage(response.errorBody()?.string(), "Registrasi gagal")))
+                Result.failure(
+                    ApiException(
+                        serverMessage = ApiErrorHelper.parseServerMessage(response.errorBody()?.string())
+                    )
+                )
             }
         } catch (e: Exception) {
-            Result.failure(Exception("Tidak dapat terhubung ke server: ${e.localizedMessage}"))
+            Result.failure(ApiException(isNetworkError = true, detail = e.localizedMessage))
         }
     }
 
     suspend fun logout() {
         tokenManager.clearSession()
         RetrofitClient.setToken(null)
-    }
-
-    private fun parseErrorMessage(errorBody: String?, fallback: String): String {
-        return try {
-            if (errorBody.isNullOrBlank()) fallback
-            else JSONObject(errorBody).optString("message", fallback)
-        } catch (_: Exception) {
-            fallback
-        }
     }
 }
