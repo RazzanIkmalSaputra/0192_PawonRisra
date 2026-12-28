@@ -1,5 +1,7 @@
 package com.pawonrisra.app.data.repository
 
+import com.pawonrisra.app.data.remote.ApiErrorHelper
+import com.pawonrisra.app.data.remote.ApiException
 import com.pawonrisra.app.data.remote.ApiService
 import com.pawonrisra.app.data.remote.dto.ApiDataResponse
 import com.pawonrisra.app.data.remote.dto.CategoryDto
@@ -8,42 +10,37 @@ import com.pawonrisra.app.data.remote.dto.ProductDto
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
-import org.json.JSONObject
+import retrofit2.Response
 
 class CatalogRepository(private val apiService: ApiService) {
 
+    companion object {
+        private const val MEDIA_TYPE_TEXT = "text/plain"
+    }
+
     // --- CATEGORIES ---
     suspend fun getCategories(search: String? = null): Result<List<CategoryDto>> =
-        safeUnwrap("Gagal memuat kategori") {
+        safeUnwrap {
             apiService.getCategories(search = search?.takeIf { it.isNotBlank() })
         }
 
     suspend fun createCategory(name: String, description: String?): Result<CategoryDto> =
-        safeUnwrap("Gagal menambah kategori") {
+        safeUnwrap {
             apiService.createCategory(CategoryRequest(name.trim(), description?.trim()))
         }
 
     suspend fun updateCategory(id: Int, name: String, description: String?): Result<CategoryDto> =
-        safeUnwrap("Gagal memperbarui kategori") {
+        safeUnwrap {
             apiService.updateCategory(id, CategoryRequest(name.trim(), description?.trim()))
         }
 
-    suspend fun deleteCategory(id: Int): Result<String> {
-        return try {
-            val response = apiService.deleteCategory(id)
-            if (response.isSuccessful) {
-                Result.success(response.body()?.message ?: "Kategori berhasil dihapus")
-            } else {
-                Result.failure(Exception(parseErrorMessage(response.errorBody()?.string(), "Gagal menghapus kategori")))
-            }
-        } catch (e: Exception) {
-            Result.failure(Exception("Tidak dapat terhubung ke server: ${e.localizedMessage}"))
-        }
+    suspend fun deleteCategory(id: Int): Result<String?> = safeDelete {
+        apiService.deleteCategory(id)
     }
 
     // --- PRODUCTS ---
     suspend fun getProducts(categoryId: Int? = null, search: String? = null): Result<List<ProductDto>> =
-        safeUnwrap("Gagal memuat produk") {
+        safeUnwrap {
             apiService.getProducts(categoryId = categoryId, search = search?.takeIf { it.isNotBlank() })
         }
 
@@ -56,8 +53,8 @@ class CatalogRepository(private val apiService: ApiService) {
         minStock: Int? = null,
         attributesJson: String? = null,
         imagePart: MultipartBody.Part? = null
-    ): Result<ProductDto> = safeUnwrap("Gagal menambah produk") {
-        val textType = "text/plain".toMediaTypeOrNull()
+    ): Result<ProductDto> = safeUnwrap {
+        val textType = MEDIA_TYPE_TEXT.toMediaTypeOrNull()
         apiService.createProduct(
             categoryId = categoryId.toString().toRequestBody(textType),
             name = name.trim().toRequestBody(textType),
@@ -80,8 +77,8 @@ class CatalogRepository(private val apiService: ApiService) {
         minStock: Int? = null,
         attributesJson: String? = null,
         imagePart: MultipartBody.Part? = null
-    ): Result<ProductDto> = safeUnwrap("Gagal memperbarui produk") {
-        val textType = "text/plain".toMediaTypeOrNull()
+    ): Result<ProductDto> = safeUnwrap {
+        val textType = MEDIA_TYPE_TEXT.toMediaTypeOrNull()
         apiService.updateProduct(
             id = id,
             categoryId = categoryId.toString().toRequestBody(textType),
@@ -95,22 +92,12 @@ class CatalogRepository(private val apiService: ApiService) {
         )
     }
 
-    suspend fun deleteProduct(id: Int): Result<String> {
-        return try {
-            val response = apiService.deleteProduct(id)
-            if (response.isSuccessful) {
-                Result.success(response.body()?.message ?: "Produk berhasil dihapus")
-            } else {
-                Result.failure(Exception(parseErrorMessage(response.errorBody()?.string(), "Gagal menghapus produk")))
-            }
-        } catch (e: Exception) {
-            Result.failure(Exception("Tidak dapat terhubung ke server: ${e.localizedMessage}"))
-        }
+    suspend fun deleteProduct(id: Int): Result<String?> = safeDelete {
+        apiService.deleteProduct(id)
     }
 
     private suspend fun <T> safeUnwrap(
-        fallbackError: String,
-        call: suspend () -> retrofit2.Response<ApiDataResponse<T>>
+        call: suspend () -> Response<ApiDataResponse<T>>
     ): Result<T> {
         return try {
             val response = call()
@@ -118,19 +105,33 @@ class CatalogRepository(private val apiService: ApiService) {
             if (response.isSuccessful && body != null) {
                 Result.success(body.data)
             } else {
-                Result.failure(Exception(parseErrorMessage(response.errorBody()?.string(), fallbackError)))
+                Result.failure(
+                    ApiException(
+                        serverMessage = ApiErrorHelper.parseServerMessage(response.errorBody()?.string())
+                    )
+                )
             }
         } catch (e: Exception) {
-            Result.failure(Exception("Tidak dapat terhubung ke server: ${e.localizedMessage}"))
+            Result.failure(ApiException(isNetworkError = true, detail = e.localizedMessage))
         }
     }
 
-    private fun parseErrorMessage(errorBody: String?, fallback: String): String {
+    private suspend fun safeDelete(
+        call: suspend () -> Response<com.pawonrisra.app.data.remote.dto.ApiMessageResponse>
+    ): Result<String?> {
         return try {
-            if (errorBody.isNullOrBlank()) fallback
-            else JSONObject(errorBody).optString("message", fallback)
-        } catch (_: Exception) {
-            fallback
+            val response = call()
+            if (response.isSuccessful) {
+                Result.success(response.body()?.message)
+            } else {
+                Result.failure(
+                    ApiException(
+                        serverMessage = ApiErrorHelper.parseServerMessage(response.errorBody()?.string())
+                    )
+                )
+            }
+        } catch (e: Exception) {
+            Result.failure(ApiException(isNetworkError = true, detail = e.localizedMessage))
         }
     }
 }
