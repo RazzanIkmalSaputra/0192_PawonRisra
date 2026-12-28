@@ -1,6 +1,5 @@
 package com.pawonrisra.app.data.remote
 
-
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -12,6 +11,14 @@ object RetrofitClient {
 
     // 10.0.2.2 adalah alamat localhost komputer dari dalam Emulator Android
     const val BASE_URL = "http://10.0.2.2:3000/api/"
+
+    fun buildImageUrl(imageUrl: String?): String? {
+        if (imageUrl.isNullOrBlank()) return null
+        if (imageUrl.startsWith("http://") || imageUrl.startsWith("https://")) return imageUrl
+        val hostBase = BASE_URL.removeSuffix("api/").trimEnd('/')
+        val normalizedPath = if (imageUrl.startsWith("/")) imageUrl else "/$imageUrl"
+        return "$hostBase$normalizedPath"
+    }
 
     @Volatile
     private var authToken: String? = null
