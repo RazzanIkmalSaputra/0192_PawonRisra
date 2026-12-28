@@ -1,5 +1,6 @@
 package com.pawonrisra.app.data.remote
 
+import com.pawonrisra.app.BuildConfig
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -9,13 +10,18 @@ import java.util.concurrent.TimeUnit
 
 object RetrofitClient {
 
-    // 10.0.2.2 adalah alamat localhost komputer dari dalam Emulator Android
-    const val BASE_URL = "http://10.0.2.2:3000/api/"
+    private const val HEADER_AUTHORIZATION = "Authorization"
+    private const val TOKEN_PREFIX = "Bearer "
+    private const val API_SUFFIX = "api/"
+    private const val TIMEOUT_SECONDS = 30L
+
+    // Nilai berasal dari BuildConfig.BASE_URL di app/build.gradle.kts
+    val BASE_URL: String = BuildConfig.BASE_URL
 
     fun buildImageUrl(imageUrl: String?): String? {
         if (imageUrl.isNullOrBlank()) return null
         if (imageUrl.startsWith("http://") || imageUrl.startsWith("https://")) return imageUrl
-        val hostBase = BASE_URL.removeSuffix("api/").trimEnd('/')
+        val hostBase = BASE_URL.removeSuffix(API_SUFFIX).trimEnd('/')
         val normalizedPath = if (imageUrl.startsWith("/")) imageUrl else "/$imageUrl"
         return "$hostBase$normalizedPath"
     }
@@ -28,24 +34,27 @@ object RetrofitClient {
     }
 
     private val authInterceptor = Interceptor { chain ->
-        val originalRequest = chain.request()
-        val requestBuilder = originalRequest.newBuilder()
+        val requestBuilder = chain.request().newBuilder()
         authToken?.let { token ->
-            requestBuilder.addHeader("Authorization", "Bearer $token")
+            requestBuilder.addHeader(HEADER_AUTHORIZATION, "$TOKEN_PREFIX$token")
         }
         chain.proceed(requestBuilder.build())
     }
 
     private val loggingInterceptor = HttpLoggingInterceptor().apply {
-        level = HttpLoggingInterceptor.Level.BODY
+        level = if (BuildConfig.DEBUG) {
+            HttpLoggingInterceptor.Level.BODY
+        } else {
+            HttpLoggingInterceptor.Level.NONE
+        }
     }
 
     private val okHttpClient = OkHttpClient.Builder()
         .addInterceptor(authInterceptor)
         .addInterceptor(loggingInterceptor)
-        .connectTimeout(30, TimeUnit.SECONDS)
-        .readTimeout(30, TimeUnit.SECONDS)
-        .writeTimeout(30, TimeUnit.SECONDS)
+        .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        .writeTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
         .build()
 
     val apiService: ApiService by lazy {
