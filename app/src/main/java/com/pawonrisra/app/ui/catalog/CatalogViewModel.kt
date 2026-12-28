@@ -33,10 +33,10 @@ class CatalogViewModel(private val repository: CatalogRepository) : ViewModel() 
         loadProducts()
     }
 
-    fun loadCategories() {
+    fun loadCategories(search: String = _uiState.value.searchQuery) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            val result = repository.getCategories()
+            val result = repository.getCategories(search = search)
             _uiState.update { state ->
                 result.fold(
                     onSuccess = { state.copy(isLoading = false, categories = it) },
@@ -69,17 +69,8 @@ class CatalogViewModel(private val repository: CatalogRepository) : ViewModel() 
         }
     }
 
-    fun loadProductDetail(id: Int) {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            val result = repository.getProductById(id)
-            _uiState.update { state ->
-                result.fold(
-                    onSuccess = { state.copy(isLoading = false, selectedProduct = it) },
-                    onFailure = { state.copy(isLoading = false, errorMessage = it.message) }
-                )
-            }
-        }
+    fun selectProduct(product: ProductDto?) {
+        _uiState.update { it.copy(selectedProduct = product) }
     }
 
     fun addCategory(name: String, description: String?) {
@@ -124,7 +115,14 @@ class CatalogViewModel(private val repository: CatalogRepository) : ViewModel() 
             val result = repository.deleteProduct(id)
             result.fold(
                 onSuccess = { msg ->
-                    _uiState.update { it.copy(isLoading = false, successMessage = msg) }
+                    _uiState.update { state ->
+                        val updatedSelected = if (state.selectedProduct?.id == id) null else state.selectedProduct
+                        state.copy(
+                            isLoading = false,
+                            selectedProduct = updatedSelected,
+                            successMessage = msg
+                        )
+                    }
                     loadProducts()
                 },
                 onFailure = { err ->
