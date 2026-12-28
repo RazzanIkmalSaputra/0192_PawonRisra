@@ -6,6 +6,7 @@ import com.pawonrisra.app.data.remote.RetrofitClient
 import com.pawonrisra.app.data.remote.dto.AuthResponse
 import com.pawonrisra.app.data.remote.dto.LoginRequest
 import com.pawonrisra.app.data.remote.dto.RegisterRequest
+import com.pawonrisra.app.data.remote.dto.RegisterResponse
 import kotlinx.coroutines.flow.Flow
 import org.json.JSONObject
 
@@ -22,10 +23,11 @@ class AuthRepository(
             val response = apiService.login(LoginRequest(email.trim(), password))
             if (response.isSuccessful && response.body() != null) {
                 val auth = response.body()!!
+                val effectiveRole = auth.role ?: auth.user.role
                 tokenManager.saveSession(
                     accessToken = auth.accessToken,
                     refreshToken = auth.refreshToken,
-                    role = auth.user.role,
+                    role = effectiveRole,
                     name = auth.user.name,
                     email = auth.user.email
                 )
@@ -39,20 +41,11 @@ class AuthRepository(
         }
     }
 
-    suspend fun register(name: String, email: String, password: String): Result<AuthResponse> {
+    suspend fun register(name: String, email: String, password: String): Result<RegisterResponse> {
         return try {
             val response = apiService.register(RegisterRequest(name.trim(), email.trim(), password))
             if (response.isSuccessful && response.body() != null) {
-                val auth = response.body()!!
-                tokenManager.saveSession(
-                    accessToken = auth.accessToken,
-                    refreshToken = auth.refreshToken,
-                    role = auth.user.role,
-                    name = auth.user.name,
-                    email = auth.user.email
-                )
-                RetrofitClient.setToken(auth.accessToken)
-                Result.success(auth)
+                Result.success(response.body()!!)
             } else {
                 Result.failure(Exception(parseErrorMessage(response.errorBody()?.string(), "Registrasi gagal")))
             }
