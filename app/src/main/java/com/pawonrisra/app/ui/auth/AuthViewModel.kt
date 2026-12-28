@@ -1,19 +1,25 @@
 package com.pawonrisra.app.ui.auth
 
+import android.util.Patterns
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.pawonrisra.app.R
 import com.pawonrisra.app.data.repository.AuthRepository
+import com.pawonrisra.app.ui.util.UiText
+import com.pawonrisra.app.ui.util.ValidationConstants
+import com.pawonrisra.app.ui.util.toUiText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 sealed class AuthUiState {
-    object Idle : AuthUiState()
-    object Loading : AuthUiState()
-    data class Success(val role: String, val name: String) : AuthUiState()
-    data class Error(val message: String) : AuthUiState()
+    data object Idle : AuthUiState()
+    data object Loading : AuthUiState()
+    data class LoginSuccess(val role: String, val name: String) : AuthUiState()
+    data object RegisterSuccess : AuthUiState()
+    data class Error(val message: UiText) : AuthUiState()
 }
 
 class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
@@ -26,38 +32,43 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
 
     fun login(email: String, password: String) {
         if (email.isBlank() || password.isBlank()) {
-            _uiState.value = AuthUiState.Error("Email dan password wajib diisi")
+            _uiState.value = AuthUiState.Error(UiText.Resource(R.string.error_login_empty))
             return
         }
         viewModelScope.launch {
             _uiState.value = AuthUiState.Loading
             val result = repository.login(email, password)
             _uiState.value = result.fold(
-                onSuccess = { AuthUiState.Success(it.user.role, it.user.name) },
-                onFailure = { AuthUiState.Error(it.message ?: "Terjadi kesalahan saat login") }
+                onSuccess = {
+                    val effectiveRole = it.role ?: it.user.role
+                    AuthUiState.LoginSuccess(effectiveRole, it.user.name)
+                },
+                onFailure = { AuthUiState.Error(it.toUiText(R.string.error_login_failed)) }
             )
         }
     }
 
     fun register(name: String, email: String, password: String) {
         if (name.isBlank() || email.isBlank() || password.isBlank()) {
-            _uiState.value = AuthUiState.Error("Semua field wajib diisi")
+            _uiState.value = AuthUiState.Error(UiText.Resource(R.string.error_register_empty))
             return
         }
-        if (password.length < 6) {
-            _uiState.value = AuthUiState.Error("Password minimal 6 karakter")
+        if (!Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches()) {
+            _uiState.value = AuthUiState.Error(UiText.Resource(R.string.error_email_invalid))
+            return
+        }
+        if (password.length < ValidationConstants.MIN_PASSWORD_LENGTH) {
+            _uiState.value = AuthUiState.Error(
+                UiText.Resource(R.string.error_password_min, ValidationConstants.MIN_PASSWORD_LENGTH)
+            )
             return
         }
         viewModelScope.launch {
             _uiState.value = AuthUiState.Loading
             val result = repository.register(name, email, password)
             _uiState.value = result.fold(
-                onSuccess = { reg ->
-                    val role = reg.data?.role ?: "Customer"
-                    val displayName = reg.data?.name ?: name.trim()
-                    AuthUiState.Success(role, displayName)
-                },
-                onFailure = { AuthUiState.Error(it.message ?: "Terjadi kesalahan saat registrasi") }
+                onSuccess = { AuthUiState.RegisterSuccess },
+                onFailure = { AuthUiState.Error(it.toUiText(R.string.error_register_failed)) }
             )
         }
     }
