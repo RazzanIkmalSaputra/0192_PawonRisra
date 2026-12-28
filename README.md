@@ -25,3 +25,22 @@ State Management Katalog ( 7f71f82 ): Pembuatan CatalogViewModel dan CatalogUiSt
 
 Antarmuka Katalog Produk (Customer) ( 592027d , 0316aab , bdd65d9 , 9f4192b ): Penambahan dependensi material-icons-extended di libs.versions.toml dan app/build.gradle.kts, serta implementasi CustomerCatalogScreen dengan fitur pencarian real-time, filter kategori (FilterChip), pemuatan gambar produk via Coil (AsyncImage), format harga Rupiah, dan informasi stok.
 
+📅 Minggu 3 (29 Desember 2026):
+
+API dan data
+
+Respons dibungkus ApiDataResponse, ditambah pencarian, min_stock, dan attributes; getProductById dihapus (337b0d0, 4a5a3d0, 89e7d92, 21998a8).
+RetrofitClient memakai BuildConfig.BASE_URL, logging mengikuti mode debug, dan tersedia buildImageUrl (a23ad6e, fb6c0b5, ab82d7f).
+Penanganan error terpusat dengan ApiException dan ApiErrorHelper (334f9a3, 8fd6334, 69da488).
+
+Autentikasi
+
+Field role dan message, fallback role, serta registrasi tanpa login otomatis (5bf384c, 5527cae, b71cf33).
+Status sukses login dan register dipisah, ditambah validasi email dan panjang kata sandi (b7b6adc, c4925be).
+
+UI dan navigasi
+
+ProductDetailScreen (792372e, f89d75a).
+Perbaikan CatalogViewModel dan CustomerCatalogScreen (e44b1c2, 1666bb6, 0c3dd10, d782c6f).
+Teks dipindahkan ke string resource, ditambah UiText dan formatRupiah (c0476ca, a14502a, 32f91a1, 7c67bd9, a7f3772, 6860e09, 5f689ea).
+Nested navigation graph dan Routes (c9dd94f, 136d611).
