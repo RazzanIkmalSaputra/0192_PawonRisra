@@ -1,6 +1,7 @@
 package com.pawonrisra.app.data.repository
 
 import com.pawonrisra.app.data.remote.ApiService
+import com.pawonrisra.app.data.remote.dto.ApiDataResponse
 import com.pawonrisra.app.data.remote.dto.CategoryDto
 import com.pawonrisra.app.data.remote.dto.CategoryRequest
 import com.pawonrisra.app.data.remote.dto.ProductDto
@@ -12,17 +13,18 @@ import org.json.JSONObject
 class CatalogRepository(private val apiService: ApiService) {
 
     // --- CATEGORIES ---
-    suspend fun getCategories(): Result<List<CategoryDto>> = safeApiCall("Gagal memuat kategori") {
-        apiService.getCategories()
-    }
+    suspend fun getCategories(search: String? = null): Result<List<CategoryDto>> =
+        safeUnwrap("Gagal memuat kategori") {
+            apiService.getCategories(search = search?.takeIf { it.isNotBlank() })
+        }
 
     suspend fun createCategory(name: String, description: String?): Result<CategoryDto> =
-        safeApiCall("Gagal menambah kategori") {
+        safeUnwrap("Gagal menambah kategori") {
             apiService.createCategory(CategoryRequest(name.trim(), description?.trim()))
         }
 
     suspend fun updateCategory(id: Int, name: String, description: String?): Result<CategoryDto> =
-        safeApiCall("Gagal memperbarui kategori") {
+        safeUnwrap("Gagal memperbarui kategori") {
             apiService.updateCategory(id, CategoryRequest(name.trim(), description?.trim()))
         }
 
@@ -41,13 +43,8 @@ class CatalogRepository(private val apiService: ApiService) {
 
     // --- PRODUCTS ---
     suspend fun getProducts(categoryId: Int? = null, search: String? = null): Result<List<ProductDto>> =
-        safeApiCall("Gagal memuat produk") {
+        safeUnwrap("Gagal memuat produk") {
             apiService.getProducts(categoryId = categoryId, search = search?.takeIf { it.isNotBlank() })
-        }
-
-    suspend fun getProductById(id: Int): Result<ProductDto> =
-        safeApiCall("Gagal memuat detail produk") {
-            apiService.getProductById(id)
         }
 
     suspend fun createProduct(
@@ -56,8 +53,10 @@ class CatalogRepository(private val apiService: ApiService) {
         description: String,
         price: Double,
         stock: Int,
+        minStock: Int? = null,
+        attributesJson: String? = null,
         imagePart: MultipartBody.Part? = null
-    ): Result<ProductDto> = safeApiCall("Gagal menambah produk") {
+    ): Result<ProductDto> = safeUnwrap("Gagal menambah produk") {
         val textType = "text/plain".toMediaTypeOrNull()
         apiService.createProduct(
             categoryId = categoryId.toString().toRequestBody(textType),
@@ -65,6 +64,8 @@ class CatalogRepository(private val apiService: ApiService) {
             description = description.trim().toRequestBody(textType),
             price = price.toString().toRequestBody(textType),
             stock = stock.toString().toRequestBody(textType),
+            minStock = minStock?.toString()?.toRequestBody(textType),
+            attributes = attributesJson?.toRequestBody(textType),
             image = imagePart
         )
     }
@@ -76,8 +77,10 @@ class CatalogRepository(private val apiService: ApiService) {
         description: String,
         price: Double,
         stock: Int,
+        minStock: Int? = null,
+        attributesJson: String? = null,
         imagePart: MultipartBody.Part? = null
-    ): Result<ProductDto> = safeApiCall("Gagal memperbarui produk") {
+    ): Result<ProductDto> = safeUnwrap("Gagal memperbarui produk") {
         val textType = "text/plain".toMediaTypeOrNull()
         apiService.updateProduct(
             id = id,
@@ -86,6 +89,8 @@ class CatalogRepository(private val apiService: ApiService) {
             description = description.trim().toRequestBody(textType),
             price = price.toString().toRequestBody(textType),
             stock = stock.toString().toRequestBody(textType),
+            minStock = minStock?.toString()?.toRequestBody(textType),
+            attributes = attributesJson?.toRequestBody(textType),
             image = imagePart
         )
     }
@@ -103,14 +108,15 @@ class CatalogRepository(private val apiService: ApiService) {
         }
     }
 
-    private suspend fun <T> safeApiCall(
+    private suspend fun <T> safeUnwrap(
         fallbackError: String,
-        call: suspend () -> retrofit2.Response<T>
+        call: suspend () -> retrofit2.Response<ApiDataResponse<T>>
     ): Result<T> {
         return try {
             val response = call()
-            if (response.isSuccessful && response.body() != null) {
-                Result.success(response.body()!!)
+            val body = response.body()
+            if (response.isSuccessful && body != null) {
+                Result.success(body.data)
             } else {
                 Result.failure(Exception(parseErrorMessage(response.errorBody()?.string(), fallbackError)))
             }
