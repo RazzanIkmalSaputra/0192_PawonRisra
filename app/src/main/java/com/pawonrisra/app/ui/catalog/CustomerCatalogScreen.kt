@@ -1,27 +1,56 @@
 package com.pawonrisra.app.ui.catalog
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Logout
+import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.pawonrisra.app.R
+import com.pawonrisra.app.data.remote.RetrofitClient
 import com.pawonrisra.app.data.remote.dto.ProductDto
-import java.text.NumberFormat
-import java.util.Locale
+import com.pawonrisra.app.ui.util.formatRupiah
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -40,22 +69,24 @@ fun CustomerCatalogScreen(
                 title = {
                     Column {
                         Text(
-                            text = "Pawon Risra",
+                            text = stringResource(R.string.brand_name),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold
                         )
-                        Text(
-                            text = "Halo, $userName",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        if (userName.isNotBlank()) {
+                            Text(
+                                text = stringResource(R.string.greeting_user, userName),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 },
                 actions = {
                     IconButton(onClick = onLogout) {
                         Icon(
-                            imageVector = Icons.Default.Logout,
-                            contentDescription = "Keluar"
+                            imageVector = Icons.AutoMirrored.Filled.Logout,
+                            contentDescription = stringResource(R.string.action_logout)
                         )
                     }
                 }
@@ -68,7 +99,6 @@ fun CustomerCatalogScreen(
                 .padding(paddingValues)
                 .padding(horizontal = 16.dp)
         ) {
-            // Kolom Pencarian
             OutlinedTextField(
                 value = searchInput,
                 onValueChange = {
@@ -78,7 +108,7 @@ fun CustomerCatalogScreen(
                         search = it
                     )
                 },
-                placeholder = { Text("Cari keripik, kacang...") },
+                placeholder = { Text(stringResource(R.string.search_product_placeholder)) },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 trailingIcon = {
                     if (searchInput.isNotEmpty()) {
@@ -89,7 +119,10 @@ fun CustomerCatalogScreen(
                                 search = ""
                             )
                         }) {
-                            Icon(Icons.Default.Close, contentDescription = "Hapus pencarian")
+                            Icon(
+                                imageVector = Icons.Default.Close,
+                                contentDescription = stringResource(R.string.action_clear_search)
+                            )
                         }
                     }
                 },
@@ -100,7 +133,6 @@ fun CustomerCatalogScreen(
                     .padding(vertical = 8.dp)
             )
 
-            // Filter Kategori
             LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier
@@ -111,10 +143,10 @@ fun CustomerCatalogScreen(
                     FilterChip(
                         selected = uiState.selectedCategoryId == null,
                         onClick = { viewModel.loadProducts(categoryId = null, search = searchInput) },
-                        label = { Text("Semua") }
+                        label = { Text(stringResource(R.string.filter_all)) }
                     )
                 }
-                items(uiState.categories) { category ->
+                items(uiState.categories, key = { it.id }) { category ->
                     FilterChip(
                         selected = uiState.selectedCategoryId == category.id,
                         onClick = { viewModel.loadProducts(categoryId = category.id, search = searchInput) },
@@ -123,19 +155,21 @@ fun CustomerCatalogScreen(
                 }
             }
 
+            if (uiState.isLoading && uiState.products.isNotEmpty()) {
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            }
+
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Error Banner
-            if (uiState.errorMessage != null) {
+            uiState.errorMessage?.let { errorMsg ->
                 Text(
-                    text = uiState.errorMessage!!,
+                    text = errorMsg.asString(),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(vertical = 4.dp)
                 )
             }
 
-            // Loading / Kosong / Daftar Produk
             when {
                 uiState.isLoading && uiState.products.isEmpty() -> {
                     Box(
@@ -145,13 +179,13 @@ fun CustomerCatalogScreen(
                         CircularProgressIndicator()
                     }
                 }
-                uiState.products.isEmpty() -> {
+                uiState.products.isEmpty() && uiState.errorMessage == null -> {
                     Box(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "Produk tidak ditemukan",
+                            text = stringResource(R.string.product_empty),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -181,10 +215,7 @@ private fun ProductItemCard(
     product: ProductDto,
     onClick: () -> Unit
 ) {
-    val fullImageUrl = product.imageUrl?.let { url ->
-        if (url.startsWith("http")) url
-        else "http://10.0.2.2:3000$url"
-    }
+    val fullImageUrl = RetrofitClient.buildImageUrl(product.imageUrl)
 
     Card(
         onClick = onClick,
@@ -245,7 +276,7 @@ private fun ProductItemCard(
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = "Stok: ${product.stock}",
+                        text = stringResource(R.string.product_stock_format, product.stock),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -253,9 +284,4 @@ private fun ProductItemCard(
             }
         }
     }
-}
-
-private fun formatRupiah(amount: Double): String {
-    val formatter = NumberFormat.getCurrencyInstance(Locale("in", "ID"))
-    return formatter.format(amount).replace(",00", "")
 }
