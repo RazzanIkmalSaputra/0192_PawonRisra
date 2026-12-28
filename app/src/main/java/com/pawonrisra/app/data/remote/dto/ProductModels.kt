@@ -43,9 +43,14 @@ data class ProductDto(
     val price: Double,
     val stock: Int,
     @SerializedName("min_stock")
-    val minStock: Int = 5,
+    val minStock: Int = DEFAULT_MIN_STOCK,
     @SerializedName("image_url")
     val imageUrl: String? = null,
     val category: CategoryDto? = null,
     val attributes: List<ProductAttributeDto> = emptyList()
-)
+) {
+    companion object {
+        // Sesuai Kamus Data SRS: products.min_stock INT NOT NULL DEFAULT 5
+        const val DEFAULT_MIN_STOCK = 5
+    }
+}
