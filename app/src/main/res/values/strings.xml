@@ -1,3 +1,18 @@
 <resources>
     <string name="app_name">PawonRisra</string>
+    <string name="brand_name">Pawon Risra</string>
+
+    <!-- Autentikasi -->
+    <string name="login_subtitle">Masuk ke akun Anda</string>
+    <string name="register_title">Daftar Akun</string>
+    <string name="register_subtitle">Buat akun Customer Pawon Risra</string>
+    <string name="label_name">Nama Lengkap</string>
+    <string name="label_email">Email</string>
+    <string name="label_password">Password</string>
+    <string name="label_password_hint">Password (min. %1$d karakter)</string>
+    <string name="action_login">Masuk</string>
+    <string name="action_register">Daftar</string>
+    <string name="action_to_register">Belum punya akun? Daftar sekarang</string>
+    <string name="action_to_login">Sudah punya akun? Masuk di sini</string>
+    <string name="register_success_message">Registrasi berhasil, silakan login</string>
 </resources>
