@@ -52,7 +52,11 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
             _uiState.value = AuthUiState.Loading
             val result = repository.register(name, email, password)
             _uiState.value = result.fold(
-                onSuccess = { AuthUiState.Success(it.user.role, it.user.name) },
+                onSuccess = { reg ->
+                    val role = reg.data?.role ?: "Customer"
+                    val displayName = reg.data?.name ?: name.trim()
+                    AuthUiState.Success(role, displayName)
+                },
                 onFailure = { AuthUiState.Error(it.message ?: "Terjadi kesalahan saat registrasi") }
             )
         }
