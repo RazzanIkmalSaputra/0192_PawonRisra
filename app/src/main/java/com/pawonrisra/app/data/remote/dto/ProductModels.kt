@@ -1,17 +1,37 @@
 package com.pawonrisra.app.data.remote.dto
 
-
 import com.google.gson.annotations.SerializedName
+
+data class ApiMessageResponse(
+    val message: String
+)
+
+data class ApiDataResponse<T>(
+    val message: String? = null,
+    val data: T
+)
 
 data class CategoryDto(
     val id: Int,
     val name: String,
-    val description: String? = null
+    val description: String? = null,
+    @SerializedName("extra_attributes")
+    val extraAttributes: Any? = null
 )
 
 data class CategoryRequest(
     val name: String,
-    val description: String? = null
+    val description: String? = null,
+    @SerializedName("extra_attributes")
+    val extraAttributes: Any? = null
+)
+
+data class ProductAttributeDto(
+    val id: Int? = null,
+    @SerializedName("attribute_key")
+    val attributeKey: String,
+    @SerializedName("attribute_value")
+    val attributeValue: String
 )
 
 data class ProductDto(
@@ -22,13 +42,10 @@ data class ProductDto(
     val description: String? = null,
     val price: Double,
     val stock: Int,
+    @SerializedName("min_stock")
+    val minStock: Int = 5,
     @SerializedName("image_url")
     val imageUrl: String? = null,
-    @SerializedName("is_active")
-    val isActive: Boolean = true,
-    val category: CategoryDto? = null
-)
-
-data class ApiMessageResponse(
-    val message: String
+    val category: CategoryDto? = null,
+    val attributes: List<ProductAttributeDto> = emptyList()
 )
