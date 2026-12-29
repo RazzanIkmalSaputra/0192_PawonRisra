@@ -1,2 +1,97 @@
 package com.pawonrisra.app.data.local
 
+import android.content.Context
+import android.net.Uri
+import android.provider.OpenableColumns
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.FileOutputStream
+import java.util.Locale
+
+class InvalidImageFormatException : Exception()
+
+class FileStorageHelper(private val context: Context) {
+
+    companion object {
+        const val PAYMENT_PROOF_DIR = "payment_proofs"
+        private const val FILE_PREFIX = "payment_order_"
+        private const val MIME_JPEG = "image/jpeg"
+        private const val MIME_JPG = "image/jpg"
+        private const val MIME_PNG = "image/png"
+        private const val EXT_JPG = "jpg"
+        private const val EXT_JPEG = "jpeg"
+        private const val EXT_PNG = "png"
+
+        private val MIME_TO_EXT = mapOf(
+            MIME_JPEG to EXT_JPG,
+            MIME_JPG to EXT_JPG,
+            MIME_PNG to EXT_PNG
+        )
+
+        private val ALLOWED_EXT = setOf(EXT_JPG, EXT_JPEG, EXT_PNG)
+    }
+
+    suspend fun savePaymentProofCopy(orderId: Int, uri: Uri): Result<File> =
+        withContext(Dispatchers.IO) {
+            try {
+                val extension = resolveImageExtension(uri)
+                    ?: return@withContext Result.failure(InvalidImageFormatException())
+
+                val targetDir = File(context.filesDir, PAYMENT_PROOF_DIR).apply {
+                    if (!exists()) mkdirs()
+                }
+                val targetFile = File(
+                    targetDir,
+                    "$FILE_PREFIX${orderId}_${System.currentTimeMillis()}.$extension"
+                )
+
+                val inputStream = context.contentResolver.openInputStream(uri)
+                    ?: return@withContext Result.failure(IllegalStateException())
+
+                inputStream.use { input ->
+                    FileOutputStream(targetFile).use { output ->
+                        input.copyTo(output)
+                    }
+                }
+                Result.success(targetFile)
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+        }
+
+    fun getImageMimeType(file: File): String {
+        return when (file.extension.lowercase(Locale.ROOT)) {
+            EXT_PNG -> MIME_PNG
+            else -> MIME_JPEG
+        }
+    }
+
+    private fun resolveImageExtension(uri: Uri): String? {
+        val mimeType = context.contentResolver.getType(uri)?.lowercase(Locale.ROOT)
+        MIME_TO_EXT[mimeType]?.let { return it }
+
+        val displayName = queryDisplayName(uri) ?: return null
+        val ext = displayName.substringAfterLast('.', "").lowercase(Locale.ROOT)
+        return when {
+            ext == EXT_JPEG -> EXT_JPG
+            ext in ALLOWED_EXT -> ext
+            else -> null
+        }
+    }
+
+    private fun queryDisplayName(uri: Uri): String? {
+        return context.contentResolver.query(
+            uri,
+            arrayOf(OpenableColumns.DISPLAY_NAME),
+            null,
+            null,
+            null
+        )?.use { cursor ->
+            if (cursor.moveToFirst()) {
+                val idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                if (idx >= 0) cursor.getString(idx) else null
+            } else null
+        }
+    }
+}
