@@ -15,7 +15,9 @@ class FileStorageHelper(private val context: Context) {
 
     companion object {
         const val PAYMENT_PROOF_DIR = "payment_proofs"
+        const val PRODUCT_IMAGE_DIR = "product_images"
         private const val FILE_PREFIX = "payment_order_"
+        private const val PRODUCT_FILE_PREFIX = "product_"
         private const val MIME_JPEG = "image/jpeg"
         private const val MIME_JPG = "image/jpg"
         private const val MIME_PNG = "image/png"
@@ -33,37 +35,56 @@ class FileStorageHelper(private val context: Context) {
     }
 
     suspend fun savePaymentProofCopy(orderId: Int, uri: Uri): Result<File> =
-        withContext(Dispatchers.IO) {
-            try {
-                val extension = resolveImageExtension(uri)
-                    ?: return@withContext Result.failure(InvalidImageFormatException())
+        saveImageCopy(
+            dirName = PAYMENT_PROOF_DIR,
+            fileNamePrefix = "${FILE_PREFIX}${orderId}_",
+            uri = uri
+        )
 
-                val targetDir = File(context.filesDir, PAYMENT_PROOF_DIR).apply {
-                    if (!exists()) mkdirs()
-                }
-                val targetFile = File(
-                    targetDir,
-                    "$FILE_PREFIX${orderId}_${System.currentTimeMillis()}.$extension"
-                )
+    suspend fun saveProductImageCopy(uri: Uri): Result<File> =
+        saveImageCopy(
+            dirName = PRODUCT_IMAGE_DIR,
+            fileNamePrefix = PRODUCT_FILE_PREFIX,
+            uri = uri
+        )
 
-                val inputStream = context.contentResolver.openInputStream(uri)
-                    ?: return@withContext Result.failure(IllegalStateException())
-
-                inputStream.use { input ->
-                    FileOutputStream(targetFile).use { output ->
-                        input.copyTo(output)
-                    }
-                }
-                Result.success(targetFile)
-            } catch (e: Exception) {
-                Result.failure(e)
-            }
-        }
+    fun getFileName(uri: Uri): String? = queryDisplayName(uri)
 
     fun getImageMimeType(file: File): String {
         return when (file.extension.lowercase(Locale.ROOT)) {
             EXT_PNG -> MIME_PNG
             else -> MIME_JPEG
+        }
+    }
+
+    private suspend fun saveImageCopy(
+        dirName: String,
+        fileNamePrefix: String,
+        uri: Uri
+    ): Result<File> = withContext(Dispatchers.IO) {
+        try {
+            val extension = resolveImageExtension(uri)
+                ?: return@withContext Result.failure(InvalidImageFormatException())
+
+            val targetDir = File(context.filesDir, dirName).apply {
+                if (!exists()) mkdirs()
+            }
+            val targetFile = File(
+                targetDir,
+                "${fileNamePrefix}${System.currentTimeMillis()}.$extension"
+            )
+
+            val inputStream = context.contentResolver.openInputStream(uri)
+                ?: return@withContext Result.failure(IllegalStateException())
+
+            inputStream.use { input ->
+                FileOutputStream(targetFile).use { output ->
+                    input.copyTo(output)
+                }
+            }
+            Result.success(targetFile)
+        } catch (e: Exception) {
+            Result.failure(e)
         }
     }
 
