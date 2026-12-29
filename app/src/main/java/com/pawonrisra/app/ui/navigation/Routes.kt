@@ -11,7 +11,11 @@ object Routes {
     const val PRODUCT_DETAIL = "product_detail"
     const val CART_ORDER = "cart_order"
     const val CUSTOMER_ORDERS = "customer_orders"
+
     const val ADMIN_HOME = "admin_home"
+    const val ADMIN_CATEGORIES = "admin_categories"
+    const val ADMIN_PRODUCTS = "admin_products"
+    const val ADMIN_STOCK = "admin_stock"
 }
 
 object UserRoles {
