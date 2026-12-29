@@ -5,7 +5,9 @@ import com.pawonrisra.app.data.remote.dto.ApiMessageResponse
 import com.pawonrisra.app.data.remote.dto.AuthResponse
 import com.pawonrisra.app.data.remote.dto.CategoryDto
 import com.pawonrisra.app.data.remote.dto.CategoryRequest
+import com.pawonrisra.app.data.remote.dto.CreateOrderRequest
 import com.pawonrisra.app.data.remote.dto.LoginRequest
+import com.pawonrisra.app.data.remote.dto.OrderDto
 import com.pawonrisra.app.data.remote.dto.ProductDto
 import com.pawonrisra.app.data.remote.dto.RefreshResponse
 import com.pawonrisra.app.data.remote.dto.RefreshTokenRequest
@@ -92,4 +94,27 @@ interface ApiService {
 
     @DELETE("products/{id}")
     suspend fun deleteProduct(@Path("id") id: Int): Response<ApiMessageResponse>
+
+    // --- ORDERS (CUSTOMER) ---
+    @GET("orders/my")
+    suspend fun getMyOrders(
+        @Query("search") search: String? = null
+    ): Response<ApiDataResponse<List<OrderDto>>>
+
+    @POST("orders")
+    suspend fun createOrder(
+        @Body request: CreateOrderRequest
+    ): Response<ApiDataResponse<OrderDto>>
+
+    @Multipart
+    @POST("orders/{id}/payment-proof")
+    suspend fun uploadPaymentProof(
+        @Path("id") id: Int,
+        @Part paymentProof: MultipartBody.Part
+    ): Response<ApiDataResponse<OrderDto>>
+
+    @PUT("orders/{id}/cancel")
+    suspend fun cancelOrder(
+        @Path("id") id: Int
+    ): Response<ApiDataResponse<OrderDto>>
 }
