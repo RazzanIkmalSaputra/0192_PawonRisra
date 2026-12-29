@@ -212,4 +212,37 @@
     <string name="error_product_update">Gagal memperbarui produk</string>
     <string name="success_product_create">Produk berhasil ditambahkan</string>
     <string name="success_product_update">Produk berhasil diperbarui</string>
+
+    <!-- Kelola Stok (CRUDS 4) -->
+    <string name="stock_title">Kelola Stok</string>
+    <string name="search_stock_placeholder">Cari nama produk atau catatan…</string>
+    <string name="stock_products_section_title">Status Stok Produk</string>
+    <string name="stock_movements_section_title">Riwayat Mutasi Stok</string>
+    <string name="stock_products_empty">Data stok produk tidak ditemukan</string>
+    <string name="stock_movements_empty">Belum ada riwayat mutasi stok</string>
+    <string name="stock_type_label">Jenis Mutasi *</string>
+    <string name="stock_type_in">MASUK</string>
+    <string name="stock_type_out">KELUAR</string>
+    <string name="stock_qty_label">Jumlah Unit *</string>
+    <string name="stock_notes_label">Keterangan Mutasi</string>
+    <string name="stock_notes_placeholder">Contoh: Restok produksi harian / kemasan rusak</string>
+    <string name="stock_product_label">Pilih Produk *</string>
+    <string name="dialog_add_stock_title">Tambah Catatan Stok</string>
+    <string name="dialog_edit_stock_title">Ubah Catatan &amp; Batas Stok</string>
+    <string name="dialog_delete_stock_title">Hapus Riwayat Mutasi</string>
+    <string name="dialog_delete_stock_message">Yakin ingin menghapus riwayat mutasi %1$s (%2$d unit) untuk "%3$s"? Stok produk akan disesuaikan kembali.</string>
+    <string name="action_add_stock_movement">Catat Mutasi</string>
+    <string name="stock_movement_qty_in_format">+%1$d unit</string>
+    <string name="stock_movement_qty_out_format">-%1$d unit</string>
+    <string name="stock_movement_attributes_label">Atribut Tambahan (Opsional)</string>
+    <string name="error_stock_load">Gagal memuat data stok</string>
+    <string name="error_stock_product_empty">Produk wajib dipilih</string>
+    <string name="error_stock_qty_invalid">Jumlah mutasi harus lebih dari 0</string>
+    <string name="error_stock_out_exceeded">Jumlah stok KELUAR melebihi stok tersedia (%1$d)</string>
+    <string name="error_stock_create">Gagal mencatat mutasi stok</string>
+    <string name="error_stock_update">Gagal memperbarui catatan stok</string>
+    <string name="error_stock_delete">Gagal menghapus riwayat mutasi stok</string>
+    <string name="success_stock_create">Mutasi stok berhasil dicatat</string>
+    <string name="success_stock_update">Catatan stok berhasil diperbarui</string>
+    <string name="success_stock_delete">Riwayat mutasi stok berhasil dihapus</string>
 </resources>
