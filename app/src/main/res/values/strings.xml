@@ -22,17 +22,44 @@
     <string name="action_logout">Keluar</string>
     <string name="action_logout_full">Keluar (Logout)</string>
     <string name="action_back">Kembali</string>
+    <string name="action_refresh">Muat ulang</string>
     <string name="action_clear_search">Hapus pencarian</string>
     <string name="search_product_placeholder">Cari nama produk…</string>
     <string name="filter_all">Semua</string>
     <string name="product_empty">Produk tidak ditemukan</string>
     <string name="product_stock_format">Stok: %1$d</string>
+    <string name="product_out_of_stock">Stok Habis</string>
     <string name="product_detail_title">Detail Produk</string>
     <string name="product_detail_unavailable">Data produk tidak tersedia</string>
     <string name="product_description_label">Deskripsi</string>
     <string name="product_attributes_label">Atribut Produk</string>
     <string name="empty_value_dash">-</string>
     <string name="admin_dashboard_title">Dashboard Admin</string>
+
+    <!-- Keranjang & Checkout -->
+    <string name="action_cart">Keranjang</string>
+    <string name="action_orders">Riwayat Pesanan</string>
+    <string name="action_add_to_cart">Tambah ke Keranjang</string>
+    <string name="action_browse_catalog">Lihat Katalog</string>
+    <string name="action_increase_qty">Tambah jumlah</string>
+    <string name="action_decrease_qty">Kurangi jumlah</string>
+    <string name="action_remove_item">Hapus item</string>
+    <string name="action_add_attribute">Tambah Atribut</string>
+    <string name="action_remove_attribute">Hapus atribut</string>
+    <string name="action_place_order">Buat Pesanan</string>
+
+    <string name="cart_title">Keranjang &amp; Checkout</string>
+    <string name="cart_empty_message">Keranjang belanja masih kosong</string>
+    <string name="cart_items_section_title">Daftar Produk (%1$d item)</string>
+    <string name="cart_total_label">Total Pembayaran</string>
+    <string name="shipping_section_title">Alamat &amp; Pengiriman</string>
+    <string name="shipping_address_label">Alamat Pengiriman *</string>
+    <string name="shipping_address_placeholder">Masukkan alamat lengkap pengiriman</string>
+    <string name="extra_attributes_section_title">Atribut Pengiriman (Opsional)</string>
+    <string name="extra_attributes_helper">Tambahkan informasi opsional seperti pilihan kurir atau patokan alamat</string>
+    <string name="attribute_row_label">Atribut %1$d</string>
+    <string name="attribute_key_label">Nama Atribut</string>
+    <string name="attribute_value_label">Nilai</string>
 
     <!-- Pesan Validasi, Error, dan Sukses -->
     <string name="error_login_empty">Email dan password wajib diisi</string>
