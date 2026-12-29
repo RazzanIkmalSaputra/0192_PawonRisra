@@ -4,25 +4,11 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -34,6 +20,19 @@ import com.pawonrisra.app.data.remote.RetrofitClient
 import com.pawonrisra.app.data.repository.AuthRepository
 import com.pawonrisra.app.data.repository.CatalogRepository
 import com.pawonrisra.app.data.repository.OrderRepository
+import com.pawonrisra.app.data.repository.StockRepository
+import com.pawonrisra.app.ui.admin.AdminCategoriesScreen
+import com.pawonrisra.app.ui.admin.AdminCategoryViewModel
+import com.pawonrisra.app.ui.admin.AdminCategoryViewModelFactory
+import com.pawonrisra.app.ui.admin.AdminDashboardScreen
+import com.pawonrisra.app.ui.admin.AdminDashboardViewModel
+import com.pawonrisra.app.ui.admin.AdminDashboardViewModelFactory
+import com.pawonrisra.app.ui.admin.AdminProductViewModel
+import com.pawonrisra.app.ui.admin.AdminProductViewModelFactory
+import com.pawonrisra.app.ui.admin.AdminProductsScreen
+import com.pawonrisra.app.ui.admin.AdminStockScreen
+import com.pawonrisra.app.ui.admin.AdminStockViewModel
+import com.pawonrisra.app.ui.admin.AdminStockViewModelFactory
 import com.pawonrisra.app.ui.auth.AuthViewModel
 import com.pawonrisra.app.ui.auth.AuthViewModelFactory
 import com.pawonrisra.app.ui.auth.LoginScreen
@@ -66,13 +65,39 @@ class MainActivity : ComponentActivity() {
         val orderRepository = OrderRepository(RetrofitClient.apiService)
         val orderViewModelFactory = OrderViewModelFactory(orderRepository, fileStorageHelper)
 
+        val stockRepository = StockRepository(RetrofitClient.apiService)
+
+        val adminDashboardViewModelFactory = AdminDashboardViewModelFactory(
+            orderRepository = orderRepository,
+            catalogRepository = catalogRepository
+        )
+        val adminCategoryViewModelFactory = AdminCategoryViewModelFactory(catalogRepository)
+        val adminProductViewModelFactory = AdminProductViewModelFactory(
+            repository = catalogRepository,
+            fileStorageHelper = fileStorageHelper
+        )
+        val adminStockViewModelFactory = AdminStockViewModelFactory(
+            stockRepository = stockRepository,
+            catalogRepository = catalogRepository
+        )
+
         setContent {
             PawonRisraTheme {
                 val context = LocalContext.current
                 val navController = rememberNavController()
+
                 val authViewModel: AuthViewModel = viewModel(factory = authViewModelFactory)
                 val catalogViewModel: CatalogViewModel = viewModel(factory = catalogViewModelFactory)
                 val orderViewModel: OrderViewModel = viewModel(factory = orderViewModelFactory)
+
+                val adminDashboardViewModel: AdminDashboardViewModel =
+                    viewModel(factory = adminDashboardViewModelFactory)
+                val adminCategoryViewModel: AdminCategoryViewModel =
+                    viewModel(factory = adminCategoryViewModelFactory)
+                val adminProductViewModel: AdminProductViewModel =
+                    viewModel(factory = adminProductViewModelFactory)
+                val adminStockViewModel: AdminStockViewModel =
+                    viewModel(factory = adminStockViewModelFactory)
 
                 val userName by authViewModel.userName.collectAsState(initial = null)
                 val catalogUiState by catalogViewModel.uiState.collectAsState()
@@ -133,15 +158,67 @@ class MainActivity : ComponentActivity() {
                         route = Routes.ADMIN_GRAPH
                     ) {
                         composable(Routes.ADMIN_HOME) {
-                            PlaceholderHomeScreen(
-                                title = stringResource(R.string.admin_dashboard_title),
+                            LaunchedEffect(Unit) {
+                                adminDashboardViewModel.loadDashboard()
+                            }
+
+                            AdminDashboardScreen(
                                 userName = userName.orEmpty(),
+                                viewModel = adminDashboardViewModel,
+                                onNavigateCategories = {
+                                    navController.navigate(Routes.ADMIN_CATEGORIES)
+                                },
+                                onNavigateProducts = {
+                                    navController.navigate(Routes.ADMIN_PRODUCTS)
+                                },
+                                onNavigateStock = {
+                                    navController.navigate(Routes.ADMIN_STOCK)
+                                },
                                 onLogout = {
+                                    adminDashboardViewModel.clearState()
+                                    adminCategoryViewModel.clearState()
+                                    adminProductViewModel.clearState()
+                                    adminStockViewModel.clearState()
+                                    catalogViewModel.clearState()
+                                    orderViewModel.clearState()
                                     authViewModel.logout()
                                     navController.navigate(Routes.AUTH_GRAPH) {
                                         popUpTo(Routes.ADMIN_GRAPH) { inclusive = true }
                                     }
                                 }
+                            )
+                        }
+
+                        composable(Routes.ADMIN_CATEGORIES) {
+                            LaunchedEffect(Unit) {
+                                adminCategoryViewModel.loadCategories()
+                            }
+
+                            AdminCategoriesScreen(
+                                viewModel = adminCategoryViewModel,
+                                onBack = { navController.popBackStack() }
+                            )
+                        }
+
+                        composable(Routes.ADMIN_PRODUCTS) {
+                            LaunchedEffect(Unit) {
+                                adminProductViewModel.loadInitialData()
+                            }
+
+                            AdminProductsScreen(
+                                viewModel = adminProductViewModel,
+                                onBack = { navController.popBackStack() }
+                            )
+                        }
+
+                        composable(Routes.ADMIN_STOCK) {
+                            LaunchedEffect(Unit) {
+                                adminStockViewModel.loadStockData()
+                            }
+
+                            AdminStockScreen(
+                                viewModel = adminStockViewModel,
+                                onBack = { navController.popBackStack() }
                             )
                         }
                     }
@@ -218,36 +295,6 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun PlaceholderHomeScreen(
-    title: String,
-    userName: String,
-    onLogout: () -> Unit
-) {
-    Surface(modifier = Modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(24.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(text = title, style = MaterialTheme.typography.headlineMedium)
-            if (userName.isNotBlank()) {
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = stringResource(R.string.greeting_welcome, userName),
-                    style = MaterialTheme.typography.bodyLarge
-                )
-            }
-            Spacer(modifier = Modifier.height(24.dp))
-            Button(onClick = onLogout) {
-                Text(stringResource(R.string.action_logout_full))
             }
         }
     }
