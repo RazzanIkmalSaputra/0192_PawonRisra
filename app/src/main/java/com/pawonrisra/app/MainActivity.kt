@@ -28,10 +28,12 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
+import com.pawonrisra.app.data.local.FileStorageHelper
 import com.pawonrisra.app.data.local.TokenManager
 import com.pawonrisra.app.data.remote.RetrofitClient
 import com.pawonrisra.app.data.repository.AuthRepository
 import com.pawonrisra.app.data.repository.CatalogRepository
+import com.pawonrisra.app.data.repository.OrderRepository
 import com.pawonrisra.app.ui.auth.AuthViewModel
 import com.pawonrisra.app.ui.auth.AuthViewModelFactory
 import com.pawonrisra.app.ui.auth.LoginScreen
@@ -42,6 +44,10 @@ import com.pawonrisra.app.ui.catalog.CustomerCatalogScreen
 import com.pawonrisra.app.ui.catalog.ProductDetailScreen
 import com.pawonrisra.app.ui.navigation.Routes
 import com.pawonrisra.app.ui.navigation.UserRoles
+import com.pawonrisra.app.ui.order.CartOrderScreen
+import com.pawonrisra.app.ui.order.CustomerOrdersScreen
+import com.pawonrisra.app.ui.order.OrderViewModel
+import com.pawonrisra.app.ui.order.OrderViewModelFactory
 import com.pawonrisra.app.ui.theme.PawonRisraTheme
 
 class MainActivity : ComponentActivity() {
@@ -49,11 +55,16 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         val tokenManager = TokenManager(applicationContext)
+        val fileStorageHelper = FileStorageHelper(applicationContext)
+
         val authRepository = AuthRepository(RetrofitClient.apiService, tokenManager)
         val authViewModelFactory = AuthViewModelFactory(authRepository)
 
         val catalogRepository = CatalogRepository(RetrofitClient.apiService)
         val catalogViewModelFactory = CatalogViewModelFactory(catalogRepository)
+
+        val orderRepository = OrderRepository(RetrofitClient.apiService)
+        val orderViewModelFactory = OrderViewModelFactory(orderRepository, fileStorageHelper)
 
         setContent {
             PawonRisraTheme {
@@ -61,9 +72,11 @@ class MainActivity : ComponentActivity() {
                 val navController = rememberNavController()
                 val authViewModel: AuthViewModel = viewModel(factory = authViewModelFactory)
                 val catalogViewModel: CatalogViewModel = viewModel(factory = catalogViewModelFactory)
+                val orderViewModel: OrderViewModel = viewModel(factory = orderViewModelFactory)
 
                 val userName by authViewModel.userName.collectAsState(initial = null)
                 val catalogUiState by catalogViewModel.uiState.collectAsState()
+                val orderUiState by orderViewModel.uiState.collectAsState()
 
                 NavHost(
                     navController = navController,
@@ -147,11 +160,19 @@ class MainActivity : ComponentActivity() {
                             CustomerCatalogScreen(
                                 userName = userName.orEmpty(),
                                 viewModel = catalogViewModel,
+                                cartItemCount = orderUiState.totalCartCount,
                                 onProductClick = { product ->
                                     catalogViewModel.selectProduct(product)
                                     navController.navigate(Routes.PRODUCT_DETAIL)
                                 },
+                                onCartClick = {
+                                    navController.navigate(Routes.CART_ORDER)
+                                },
+                                onOrdersClick = {
+                                    navController.navigate(Routes.CUSTOMER_ORDERS)
+                                },
                                 onLogout = {
+                                    orderViewModel.clearState()
                                     catalogViewModel.clearState()
                                     authViewModel.logout()
                                     navController.navigate(Routes.AUTH_GRAPH) {
@@ -164,9 +185,35 @@ class MainActivity : ComponentActivity() {
                         composable(Routes.PRODUCT_DETAIL) {
                             ProductDetailScreen(
                                 product = catalogUiState.selectedProduct,
-                                onBack = {
-                                    navController.popBackStack()
+                                cartItemCount = orderUiState.totalCartCount,
+                                feedbackMessage = orderUiState.errorMessage ?: orderUiState.successMessage,
+                                onConsumeFeedback = { orderViewModel.clearMessages() },
+                                onAddToCart = { product -> orderViewModel.addToCart(product) },
+                                onCartClick = { navController.navigate(Routes.CART_ORDER) },
+                                onBack = { navController.popBackStack() }
+                            )
+                        }
+
+                        composable(Routes.CART_ORDER) {
+                            CartOrderScreen(
+                                viewModel = orderViewModel,
+                                onBack = { navController.popBackStack() },
+                                onOrderCreated = {
+                                    navController.navigate(Routes.CUSTOMER_ORDERS) {
+                                        popUpTo(Routes.CART_ORDER) { inclusive = true }
+                                    }
                                 }
+                            )
+                        }
+
+                        composable(Routes.CUSTOMER_ORDERS) {
+                            LaunchedEffect(Unit) {
+                                orderViewModel.loadMyOrders()
+                            }
+
+                            CustomerOrdersScreen(
+                                viewModel = orderViewModel,
+                                onBack = { navController.popBackStack() }
                             )
                         }
                     }
