@@ -176,4 +176,40 @@
     <string name="error_category_update">Gagal memperbarui kategori</string>
     <string name="success_category_update">Kategori berhasil diperbarui</string>
 
+    <!-- Kelola Produk (CRUDS 2) -->
+    <string name="products_admin_title">Kelola Produk</string>
+    <string name="search_product_admin_placeholder">Cari nama produk atau kategori…</string>
+    <string name="dialog_add_product_title">Tambah Produk</string>
+    <string name="dialog_edit_product_title">Ubah Produk</string>
+    <string name="dialog_delete_product_title">Hapus Produk</string>
+    <string name="dialog_delete_product_message">Yakin ingin menghapus produk "%1$s"? Produk yang sudah tercatat di transaksi tidak dapat dihapus.</string>
+    <string name="product_image_label">Foto Produk (JPG/PNG)</string>
+    <string name="action_pick_image">Pilih Foto</string>
+    <string name="action_change_image">Ganti Foto</string>
+    <string name="product_image_selected">Foto siap diunggah: %1$s</string>
+    <string name="product_category_label">Kategori *</string>
+    <string name="product_name_label">Nama Produk *</string>
+    <string name="product_description_input_label">Deskripsi</string>
+    <string name="product_price_label">Harga (Rp) *</string>
+    <string name="product_stock_label">Stok Saat Ini *</string>
+    <string name="product_min_stock_label">Batas Minimum Stok *</string>
+    <string name="product_specs_label">Spesifikasi Produk (Opsional)</string>
+    <string name="action_add_spec">Tambah Spesifikasi</string>
+    <string name="spec_key_label">Nama Spesifikasi</string>
+    <string name="spec_value_label">Nilai Spesifikasi</string>
+    <string name="product_stock_summary_format">Stok: %1$d | Min: %2$d</string>
+    <string name="badge_low_stock">Stok Menipis</string>
+    <string name="error_product_name_empty">Nama produk wajib diisi</string>
+    <string name="error_product_category_empty">Kategori produk wajib dipilih</string>
+    <string name="error_product_price_invalid">Harga harus berupa angka lebih dari 0</string>
+    <string name="error_product_stock_invalid">Stok harus berupa angka 0 atau lebih</string>
+    <string name="error_product_min_stock_invalid">Batas minimum stok harus 0 atau lebih</string>
+    <string name="error_product_image_format">Format foto produk wajib JPG atau PNG</string>
+    <string name="error_product_image_save">Gagal menyimpan salinan foto produk</string>
+    <string name="error_spec_key_empty">Nama spesifikasi wajib diisi jika nilainya diisi</string>
+    <string name="error_spec_value_empty">Nilai spesifikasi wajib diisi jika namanya diisi</string>
+    <string name="error_product_create">Gagal menambah produk</string>
+    <string name="error_product_update">Gagal memperbarui produk</string>
+    <string name="success_product_create">Produk berhasil ditambahkan</string>
+    <string name="success_product_update">Produk berhasil diperbarui</string>
 </resources>
