@@ -135,4 +135,13 @@
     <string name="error_order_cancel_status">Hanya pesanan berstatus Menunggu Konfirmasi yang dapat dibatalkan</string>
     <string name="error_order_cancel">Gagal membatalkan pesanan</string>
     <string name="success_order_cancel">Pesanan berhasil dibatalkan</string>
+
+    <!-- Umum Admin -->
+    <string name="action_add">Tambah</string>
+    <string name="action_edit">Ubah</string>
+    <string name="action_delete">Hapus</string>
+    <string name="action_save">Simpan</string>
+    <string name="action_cancel">Batal</string>
+    <string name="action_confirm_delete">Ya, Hapus</string>
+
 </resources>
