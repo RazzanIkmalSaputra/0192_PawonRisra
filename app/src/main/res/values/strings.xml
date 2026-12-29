@@ -79,4 +79,23 @@
     <string name="error_product_load">Gagal memuat produk</string>
     <string name="error_product_delete">Gagal menghapus produk</string>
     <string name="success_product_delete">Produk berhasil dihapus</string>
+
+    <string name="success_cart_added">%1$s ditambahkan ke keranjang</string>
+    <string name="error_product_out_of_stock">Stok produk sedang habis</string>
+    <string name="error_cart_empty">Keranjang belanja masih kosong</string>
+    <string name="error_cart_stock_limit">Jumlah sudah mencapai batas stok (%1$d)</string>
+    <string name="error_cart_stock_exceeded">Jumlah %1$s melebihi stok tersedia (%2$d)</string>
+    <string name="error_shipping_address_empty">Alamat pengiriman wajib diisi</string>
+    <string name="error_attribute_key_empty">Nama atribut wajib diisi jika nilainya diisi</string>
+    <string name="error_attribute_value_empty">Nilai atribut wajib diisi jika namanya diisi</string>
+    <string name="error_order_create">Gagal membuat pesanan</string>
+    <string name="success_order_created">Pesanan berhasil dibuat</string>
+    <string name="error_orders_load">Gagal memuat riwayat pesanan</string>
+    <string name="error_payment_proof_format">Format bukti bayar wajib JPG atau PNG</string>
+    <string name="error_payment_proof_save">Gagal menyimpan salinan bukti pembayaran</string>
+    <string name="error_payment_proof_upload">Gagal mengunggah bukti pembayaran</string>
+    <string name="success_payment_proof_upload">Bukti pembayaran berhasil diunggah</string>
+    <string name="error_order_cancel_status">Hanya pesanan berstatus Menunggu Konfirmasi yang dapat dibatalkan</string>
+    <string name="error_order_cancel">Gagal membatalkan pesanan</string>
+    <string name="success_order_cancel">Pesanan berhasil dibatalkan</string>
 </resources>
