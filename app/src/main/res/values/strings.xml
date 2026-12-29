@@ -61,6 +61,15 @@
     <string name="attribute_key_label">Nama Atribut</string>
     <string name="attribute_value_label">Nilai</string>
 
+    <!-- Instruksi Pembayaran Transfer Bank (Isi dengan rekening resmi Pawon Risra) -->
+    <string name="bank_transfer_title">Instruksi Pembayaran Transfer Bank</string>
+    <string name="bank_label_name">Bank Tujuan</string>
+    <string name="bank_label_account">No. Rekening</string>
+    <string name="bank_label_holder">Atas Nama</string>
+    <string name="bank_name_value">Sesuai konfirmasi admin Pawon Risra</string>
+    <string name="bank_account_number_value">Belum diatur di strings.xml</string>
+    <string name="bank_account_holder_value">Pawon Risra</string>
+    <string name="bank_transfer_note">Silakan transfer sesuai total tagihan, lalu unggah bukti transfer (JPG/PNG) pada halaman Riwayat Pesanan.</string>
 
     <!-- Riwayat & Detail Pesanan -->
     <string name="orders_title">Riwayat Pesanan</string>
