@@ -19,6 +19,16 @@ class OrderRepository(private val apiService: ApiService) {
         private const val PART_PAYMENT_PROOF = "payment_proof"
     }
 
+    suspend fun getAllOrders(
+        search: String? = null,
+        status: String? = null
+    ): Result<List<OrderDto>> = safeUnwrap {
+        apiService.getAllOrders(
+            search = search?.trim()?.takeIf { it.isNotBlank() },
+            status = status?.trim()?.takeIf { it.isNotBlank() }
+        )
+    }
+
     suspend fun getMyOrders(search: String? = null): Result<List<OrderDto>> =
         safeUnwrap {
             apiService.getMyOrders(search = search?.trim()?.takeIf { it.isNotBlank() })
