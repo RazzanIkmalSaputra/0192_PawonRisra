@@ -1,6 +1,7 @@
 package com.pawonrisra.app.data.remote.dto
 
 import com.google.gson.JsonElement
+import com.google.gson.JsonParser
 import com.google.gson.annotations.SerializedName
 
 object OrderStatus {
@@ -62,3 +63,26 @@ data class OrderDto(
     @SerializedName(value = "created_at", alternate = ["createdAt"])
     val createdAt: String? = null
 )
+
+fun JsonElement?.toDisplayPairs(): List<Pair<String, String>> {
+    if (this == null || isJsonNull) return emptyList()
+    val obj = when {
+        isJsonObject -> asJsonObject
+        isJsonPrimitive && asJsonPrimitive.isString -> {
+            val raw = asString
+            if (raw.isBlank()) return emptyList()
+            try {
+                JsonParser.parseString(raw).takeIf { it.isJsonObject }?.asJsonObject
+            } catch (_: Exception) {
+                null
+            }
+        }
+        else -> null
+    } ?: return emptyList()
+
+    return obj.entrySet().mapNotNull { (key, value) ->
+        if (key.isBlank() || value.isJsonNull) return@mapNotNull null
+        val displayValue = if (value.isJsonPrimitive) value.asString else value.toString()
+        if (displayValue.isBlank()) null else key to displayValue
+    }
+}
