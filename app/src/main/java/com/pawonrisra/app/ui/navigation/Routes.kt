@@ -9,6 +9,8 @@ object Routes {
     const val REGISTER = "register"
     const val CUSTOMER_HOME = "customer_home"
     const val PRODUCT_DETAIL = "product_detail"
+    const val CART_ORDER = "cart_order"
+    const val CUSTOMER_ORDERS = "customer_orders"
     const val ADMIN_HOME = "admin_home"
 }
 
