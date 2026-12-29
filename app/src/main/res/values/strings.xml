@@ -61,6 +61,34 @@
     <string name="attribute_key_label">Nama Atribut</string>
     <string name="attribute_value_label">Nilai</string>
 
+
+    <!-- Riwayat & Detail Pesanan -->
+    <string name="orders_title">Riwayat Pesanan</string>
+    <string name="search_order_placeholder">Cari nama produk atau status…</string>
+    <string name="orders_empty_message">Belum ada riwayat pesanan</string>
+    <string name="order_number_format">Pesanan #%1$d</string>
+    <string name="order_status_pending">Menunggu Konfirmasi</string>
+    <string name="order_status_processing">Diproses</string>
+    <string name="order_status_completed">Selesai</string>
+    <string name="order_status_cancelled">Dibatalkan</string>
+    <string name="order_items_label">Rincian Item</string>
+    <string name="order_item_qty_price_format">%1$d × %2$s</string>
+    <string name="order_product_fallback">Produk #%1$d</string>
+    <string name="order_shipping_label">Alamat Pengiriman</string>
+    <string name="order_attributes_label">Atribut Pengiriman</string>
+    <string name="order_payment_proof_label">Bukti Pembayaran</string>
+    <string name="order_payment_proof_missing">Belum ada bukti pembayaran yang diunggah</string>
+    <string name="order_payment_proof_uploaded">Bukti pembayaran sudah diunggah</string>
+    <string name="action_show_detail">Lihat Detail</string>
+    <string name="action_hide_detail">Tutup Detail</string>
+    <string name="action_upload_payment_proof">Unggah Bukti Bayar</string>
+    <string name="action_reupload_payment_proof">Ganti Bukti Bayar</string>
+    <string name="action_cancel_order">Batalkan Pesanan</string>
+    <string name="dialog_cancel_order_title">Batalkan Pesanan</string>
+    <string name="dialog_cancel_order_message">Yakin ingin membatalkan pesanan #%1$d? Tindakan ini tidak dapat dikembalikan.</string>
+    <string name="action_confirm_cancel">Ya, Batalkan</string>
+    <string name="action_dismiss">Tutup</string>
+
     <!-- Pesan Validasi, Error, dan Sukses -->
     <string name="error_login_empty">Email dan password wajib diisi</string>
     <string name="error_register_empty">Semua field wajib diisi</string>
