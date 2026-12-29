@@ -1,11 +1,13 @@
 package com.pawonrisra.app.data.remote
 
+import com.google.gson.JsonElement
 import com.pawonrisra.app.data.remote.dto.ApiDataResponse
 import com.pawonrisra.app.data.remote.dto.ApiMessageResponse
 import com.pawonrisra.app.data.remote.dto.AuthResponse
 import com.pawonrisra.app.data.remote.dto.CategoryDto
 import com.pawonrisra.app.data.remote.dto.CategoryRequest
 import com.pawonrisra.app.data.remote.dto.CreateOrderRequest
+import com.pawonrisra.app.data.remote.dto.CreateStockMovementRequest
 import com.pawonrisra.app.data.remote.dto.LoginRequest
 import com.pawonrisra.app.data.remote.dto.OrderDto
 import com.pawonrisra.app.data.remote.dto.ProductDto
@@ -13,6 +15,7 @@ import com.pawonrisra.app.data.remote.dto.RefreshResponse
 import com.pawonrisra.app.data.remote.dto.RefreshTokenRequest
 import com.pawonrisra.app.data.remote.dto.RegisterRequest
 import com.pawonrisra.app.data.remote.dto.RegisterResponse
+import com.pawonrisra.app.data.remote.dto.UpdateStockMovementRequest
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import retrofit2.Response
@@ -95,7 +98,13 @@ interface ApiService {
     @DELETE("products/{id}")
     suspend fun deleteProduct(@Path("id") id: Int): Response<ApiMessageResponse>
 
-    // --- ORDERS (CUSTOMER) ---
+    // --- ORDERS ---
+    @GET("orders")
+    suspend fun getAllOrders(
+        @Query("search") search: String? = null,
+        @Query("status") status: String? = null
+    ): Response<ApiDataResponse<List<OrderDto>>>
+
     @GET("orders/my")
     suspend fun getMyOrders(
         @Query("search") search: String? = null
@@ -117,4 +126,26 @@ interface ApiService {
     suspend fun cancelOrder(
         @Path("id") id: Int
     ): Response<ApiDataResponse<OrderDto>>
+
+    // --- STOCK MOVEMENTS (ADMIN) ---
+    @GET("stock-movements")
+    suspend fun getStockMovements(
+        @Query("search") search: String? = null
+    ): Response<ApiDataResponse<JsonElement>>
+
+    @POST("stock-movements")
+    suspend fun createStockMovement(
+        @Body request: CreateStockMovementRequest
+    ): Response<ApiDataResponse<JsonElement>>
+
+    @PUT("stock-movements/{id}")
+    suspend fun updateStockMovement(
+        @Path("id") id: Int,
+        @Body request: UpdateStockMovementRequest
+    ): Response<ApiDataResponse<JsonElement>>
+
+    @DELETE("stock-movements/{id}")
+    suspend fun deleteStockMovement(
+        @Path("id") id: Int
+    ): Response<ApiMessageResponse>
 }
