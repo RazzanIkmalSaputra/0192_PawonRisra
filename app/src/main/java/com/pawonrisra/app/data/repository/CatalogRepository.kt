@@ -4,6 +4,7 @@ import com.pawonrisra.app.data.remote.ApiErrorHelper
 import com.pawonrisra.app.data.remote.ApiException
 import com.pawonrisra.app.data.remote.ApiService
 import com.pawonrisra.app.data.remote.dto.ApiDataResponse
+import com.pawonrisra.app.data.remote.dto.ApiMessageResponse
 import com.pawonrisra.app.data.remote.dto.CategoryDto
 import com.pawonrisra.app.data.remote.dto.CategoryRequest
 import com.pawonrisra.app.data.remote.dto.ProductDto
@@ -21,18 +22,38 @@ class CatalogRepository(private val apiService: ApiService) {
     // --- CATEGORIES ---
     suspend fun getCategories(search: String? = null): Result<List<CategoryDto>> =
         safeUnwrap {
-            apiService.getCategories(search = search?.takeIf { it.isNotBlank() })
+            apiService.getCategories(search = search?.trim()?.takeIf { it.isNotBlank() })
         }
 
-    suspend fun createCategory(name: String, description: String?): Result<CategoryDto> =
-        safeUnwrap {
-            apiService.createCategory(CategoryRequest(name.trim(), description?.trim()))
-        }
+    suspend fun createCategory(
+        name: String,
+        description: String?,
+        extraAttributes: Map<String, String>? = null
+    ): Result<CategoryDto> = safeUnwrap {
+        apiService.createCategory(
+            CategoryRequest(
+                name = name.trim(),
+                description = description?.trim()?.takeIf { it.isNotBlank() },
+                extraAttributes = extraAttributes?.takeIf { it.isNotEmpty() }
+            )
+        )
+    }
 
-    suspend fun updateCategory(id: Int, name: String, description: String?): Result<CategoryDto> =
-        safeUnwrap {
-            apiService.updateCategory(id, CategoryRequest(name.trim(), description?.trim()))
-        }
+    suspend fun updateCategory(
+        id: Int,
+        name: String,
+        description: String?,
+        extraAttributes: Map<String, String>? = null
+    ): Result<CategoryDto> = safeUnwrap {
+        apiService.updateCategory(
+            id,
+            CategoryRequest(
+                name = name.trim(),
+                description = description?.trim()?.takeIf { it.isNotBlank() },
+                extraAttributes = extraAttributes?.takeIf { it.isNotEmpty() }
+            )
+        )
+    }
 
     suspend fun deleteCategory(id: Int): Result<String?> = safeDelete {
         apiService.deleteCategory(id)
@@ -41,7 +62,10 @@ class CatalogRepository(private val apiService: ApiService) {
     // --- PRODUCTS ---
     suspend fun getProducts(categoryId: Int? = null, search: String? = null): Result<List<ProductDto>> =
         safeUnwrap {
-            apiService.getProducts(categoryId = categoryId, search = search?.takeIf { it.isNotBlank() })
+            apiService.getProducts(
+                categoryId = categoryId,
+                search = search?.trim()?.takeIf { it.isNotBlank() }
+            )
         }
 
     suspend fun createProduct(
@@ -117,7 +141,7 @@ class CatalogRepository(private val apiService: ApiService) {
     }
 
     private suspend fun safeDelete(
-        call: suspend () -> Response<com.pawonrisra.app.data.remote.dto.ApiMessageResponse>
+        call: suspend () -> Response<ApiMessageResponse>
     ): Result<String?> {
         return try {
             val response = call()
