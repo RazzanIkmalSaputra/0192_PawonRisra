@@ -144,4 +144,22 @@
     <string name="action_cancel">Batal</string>
     <string name="action_confirm_delete">Ya, Hapus</string>
 
+    <!-- Dashboard Admin -->
+    <string name="admin_dashboard_subtitle">Ringkasan operasional Pawon Risra</string>
+    <string name="admin_metric_revenue">Total Pendapatan (Selesai)</string>
+    <string name="admin_metric_active_orders">Pesanan Aktif</string>
+    <string name="admin_metric_low_stock">Stok Menipis</string>
+    <string name="admin_shortcuts_title">Menu Pengelolaan</string>
+    <string name="admin_menu_categories">Kelola Kategori</string>
+    <string name="admin_menu_categories_desc">CRUDS kategori &amp; atribut dinamis</string>
+    <string name="admin_menu_products">Kelola Produk</string>
+    <string name="admin_menu_products_desc">CRUDS produk, foto &amp; spesifikasi</string>
+    <string name="admin_menu_stock">Kelola Stok</string>
+    <string name="admin_menu_stock_desc">Mutasi MASUK/KELUAR &amp; batas stok</string>
+    <string name="admin_menu_orders">Kelola Pesanan</string>
+    <string name="admin_menu_orders_desc">Verifikasi bayar &amp; status pesanan</string>
+    <string name="admin_menu_users">Kelola Pengguna</string>
+    <string name="admin_menu_users_desc">Akun Admin &amp; status pengguna</string>
+    <string name="admin_module_coming_soon">%1$s akan dilanjutkan pada Tahap 5</string>
+
 </resources>
