@@ -245,4 +245,30 @@
     <string name="success_stock_create">Mutasi stok berhasil dicatat</string>
     <string name="success_stock_update">Catatan stok berhasil diperbarui</string>
     <string name="success_stock_delete">Riwayat mutasi stok berhasil dihapus</string>
+
+    <!-- Admin - Kelola Pesanan (Tahap 5) -->
+    <string name="admin_orders_title">Kelola Pesanan</string>
+    <string name="admin_orders_search_placeholder">Cari nama pemesan…</string>
+    <string name="admin_orders_filter_all">Semua</string>
+    <string name="admin_orders_empty">Belum ada pesanan yang sesuai.</string>
+    <string name="admin_orders_customer_label">Pemesan: %1$s</string>
+    <string name="admin_orders_address_label">Alamat Pengiriman</string>
+    <string name="admin_orders_extra_attributes_label">Atribut Pengiriman</string>
+    <string name="admin_orders_items_label">Rincian Item</string>
+    <string name="admin_orders_item_qty_price">%1$d x %2$s</string>
+    <string name="admin_orders_total_label">Total Pembayaran</string>
+    <string name="admin_orders_payment_proof_label">Bukti Transfer</string>
+    <string name="admin_orders_no_payment_proof">Belum ada bukti pembayaran diunggah.</string>
+    <string name="admin_orders_action_process">Proses Pesanan</string>
+    <string name="admin_orders_action_complete">Selesaikan</string>
+    <string name="admin_orders_action_cancel">Batalkan</string>
+    <string name="admin_orders_action_delete">Hapus Pesanan</string>
+    <string name="admin_orders_status_confirm_title">Ubah Status Pesanan</string>
+    <string name="admin_orders_status_confirm_message">Ubah status pesanan #%1$d menjadi \"%2$s\"?</string>
+    <string name="admin_orders_delete_confirm_title">Hapus Pesanan</string>
+    <string name="admin_orders_delete_confirm_message">Hapus permanen pesanan #%1$d yang sudah dibatalkan?</string>
+    <string name="admin_orders_status_updated">Status pesanan berhasil diperbarui menjadi %1$s.</string>
+    <string name="admin_orders_deleted">Pesanan #%1$d berhasil dihapus.</string>
+    <string name="admin_orders_invalid_transition">Perubahan status pesanan tidak valid.</string>
+
 </resources>
