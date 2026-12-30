@@ -16,6 +16,8 @@ object Routes {
     const val ADMIN_CATEGORIES = "admin_categories"
     const val ADMIN_PRODUCTS = "admin_products"
     const val ADMIN_STOCK = "admin_stock"
+    const val ADMIN_ORDERS = "admin_orders"
+    const val ADMIN_USERS = "admin_users"
 }
 
 object UserRoles {
