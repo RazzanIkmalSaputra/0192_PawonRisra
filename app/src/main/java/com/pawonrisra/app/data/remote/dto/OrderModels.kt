@@ -26,6 +26,16 @@ data class CreateOrderRequest(
     val items: List<OrderItemRequest>
 )
 
+data class UpdateOrderStatusRequest(
+    val status: String
+)
+
+data class OrderUserDto(
+    val id: Int? = null,
+    val name: String? = null,
+    val email: String? = null
+)
+
 data class OrderProductDto(
     val id: Int? = null,
     val name: String,
@@ -61,7 +71,9 @@ data class OrderDto(
     @SerializedName(value = "order_items", alternate = ["items"])
     val items: List<OrderItemDto> = emptyList(),
     @SerializedName(value = "created_at", alternate = ["createdAt"])
-    val createdAt: String? = null
+    val createdAt: String? = null,
+    @SerializedName(value = "user", alternate = ["User"])
+    val user: OrderUserDto? = null
 )
 
 fun JsonElement?.toDisplayPairs(): List<Pair<String, String>> {
