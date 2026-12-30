@@ -1,4 +1,3 @@
-
 Berikut adalah linimasa pengembangan proyek Pawon Risra yang direkonstruksi secara riil berdasarkan riwayat git commit:
 
 📅 Minggu 1 (9 Desember 2026 - 20 Desember 2026)
@@ -15,7 +14,7 @@ Berikut adalah linimasa pengembangan proyek Pawon Risra yang direkonstruksi seca
 - **State Management Katalog**: Pembuatan `CatalogViewModel` dan `CatalogUiState` dengan `StateFlow` untuk mengelola daftar kategori, produk, filter kategori, pencarian, detail produk, serta aksi tambah/hapus data (`7f71f82`).
 - **Antarmuka Katalog Produk (Customer)**: Penambahan dependensi `material-icons-extended` di `libs.versions.toml` dan `app/build.gradle.kts`, serta implementasi `CustomerCatalogScreen` dengan fitur pencarian real-time, filter kategori (`FilterChip`), pemuatan gambar produk via Coil (`AsyncImage`), format harga Rupiah, dan informasi stok (`592027d`, `0316aab`, `bdd65d9`, `9f4192b`).
 
-📅 ### Minggu 3 (29–30 Desember 2026)
+📅 ### Minggu 3 (29–31 Desember 2026)
 - **API, Data & Utilitas**:
   - Respons dibungkus `ApiDataResponse`, ditambah pencarian, `min_stock`, dan `attributes`; `getProductById` dihapus (`337b0d0`, `4a5a3d0`, `89e7d92`, `21998a8`).
   - `RetrofitClient` memakai `BuildConfig.BASE_URL`, logging mengikuti mode debug, dan tersedia `buildImageUrl` (`a23ad6e`, `fb6c0b5`, `ab82d7f`).
@@ -42,3 +41,8 @@ Berikut adalah linimasa pengembangan proyek Pawon Risra yang direkonstruksi seca
   - **Kelola Kategori**: `AdminCategoryViewModel` (`7afbaac`, `4a87437`) dan `AdminCategoriesScreen` (`d82307c`, `f265372`).
   - **Kelola Produk**: `AdminProductViewModel` (`518ed25`, `d2de837`) dan `AdminProductsScreen` (`1a540fd`, `f93fa10`).
   - **Kelola Stok**: `AdminStockViewModel` (`e20a1a0`, `264b1d2`), `AdminStockScreen` (`bd5e17a`, `99cde7c`), serta integrasi navigasi stok & `AdminStockViewModelFactory` di `MainActivity` *(hash commit belum tercantum)*.
+  - Penambahan string resource fitur Kelola Pesanan dan Kelola Pengguna Admin (`2afe689`, `ec479a5`), string fallback error (`f286fb2`), serta string resource baru (`f1fab60`) di `strings.xml`.
+  - Pembaruan `OrderModels` (`UpdateOrderStatusRequest`, `OrderUserDto`, dan field `user` opsional pada `OrderDto`) (`c51642d`), pembuatan `UserModels` (`cdfe705`, `2b17466`), penambahan endpoint pembaruan status/hapus pesanan dan CRUD pengguna admin di `ApiService` (`73c1ad1`), penambahan `updateOrderStatus` dan `deleteOrder` di `OrderRepository` (`8256ef9`), serta implementasi `UserRepository` (`a9e1581`, `da20bdf`).
+  - **Kelola Pesanan**: `AdminOrderViewModel` & `AdminOrderViewModelFactory` (`d9f2e22`, `d8d0121`), `AdminOrdersScreen` dengan filter status, pratinjau bukti bayar, dan aksi status (`5381b1a`, `72ba0f4`), serta penggantian `stringResource` dan penambahan `orderStatusLabel` (`568b5ab`).
+  - **Kelola Pengguna**: `AdminUserViewModel` (`40f3087`, `fdf334e`), `AdminUsersScreen` dengan proteksi akun aktif saat login (`ee90da2`, `c4bf71e`), serta penggunaan string resource untuk teks UI *(hash commit belum tercantum)*.
+  - Integrasi navigasi rute `ADMIN_ORDERS` dan `ADMIN_USERS` di `Routes` (`8473860`), penghubungan menu di `AdminDashboardScreen` (`3214b67`), serta integrasi beserta `ViewModelFactory` di `MainActivity` (`281d166`).
