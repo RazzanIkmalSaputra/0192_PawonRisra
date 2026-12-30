@@ -142,7 +142,11 @@
     <string name="action_delete">Hapus</string>
     <string name="action_save">Simpan</string>
     <string name="action_cancel">Batal</string>
+    <string name="action_confirm">Konfirmasi</string>
     <string name="action_confirm_delete">Ya, Hapus</string>
+    <string name="action_show_password">Tampilkan kata sandi</string>
+    <string name="action_hide_password">Sembunyikan kata sandi</string>
+    <string name="key_value_format">%1$s: %2$s</string>
 
     <!-- Dashboard Admin -->
     <string name="admin_dashboard_subtitle">Ringkasan operasional Pawon Risra</string>
@@ -160,7 +164,6 @@
     <string name="admin_menu_orders_desc">Verifikasi bayar &amp; status pesanan</string>
     <string name="admin_menu_users">Kelola Pengguna</string>
     <string name="admin_menu_users_desc">Akun Admin &amp; status pengguna</string>
-    <string name="admin_module_coming_soon">%1$s akan dilanjutkan pada Tahap 5</string>
 
     <!-- Kelola Kategori (CRUDS 1) -->
     <string name="categories_title">Kelola Kategori</string>
@@ -252,6 +255,7 @@
     <string name="admin_orders_filter_all">Semua</string>
     <string name="admin_orders_empty">Belum ada pesanan yang sesuai.</string>
     <string name="admin_orders_customer_label">Pemesan: %1$s</string>
+    <string name="admin_orders_customer_fallback">Customer #%1$s</string>
     <string name="admin_orders_address_label">Alamat Pengiriman</string>
     <string name="admin_orders_extra_attributes_label">Atribut Pengiriman</string>
     <string name="admin_orders_items_label">Rincian Item</string>
@@ -259,6 +263,7 @@
     <string name="admin_orders_total_label">Total Pembayaran</string>
     <string name="admin_orders_payment_proof_label">Bukti Transfer</string>
     <string name="admin_orders_no_payment_proof">Belum ada bukti pembayaran diunggah.</string>
+    <string name="admin_orders_tap_to_zoom">Ketuk gambar untuk memperbesar</string>
     <string name="admin_orders_action_process">Proses Pesanan</string>
     <string name="admin_orders_action_complete">Selesaikan</string>
     <string name="admin_orders_action_cancel">Batalkan</string>
