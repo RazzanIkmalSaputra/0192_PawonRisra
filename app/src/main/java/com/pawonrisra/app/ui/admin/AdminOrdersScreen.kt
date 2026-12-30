@@ -29,7 +29,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -129,7 +128,7 @@ fun AdminOrdersScreen(
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Kembali"
+                            contentDescription = stringResource(R.string.action_back)
                         )
                     }
                 },
@@ -171,7 +170,11 @@ fun AdminOrdersScreen(
 
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(statusFilters) { status ->
-                        val label = status ?: stringResource(R.string.admin_orders_filter_all)
+                        val label = if (status == null) {
+                            stringResource(R.string.admin_orders_filter_all)
+                        } else {
+                            orderStatusLabel(status)
+                        }
                         FilterChip(
                             selected = uiState.selectedStatus == status,
                             onClick = { viewModel.onSelectStatusFilter(status) },
@@ -233,7 +236,7 @@ fun AdminOrdersScreen(
                     stringResource(
                         R.string.admin_orders_status_confirm_message,
                         order.id,
-                        targetStatus
+                        orderStatusLabel(targetStatus)
                     )
                 )
             },
@@ -244,12 +247,12 @@ fun AdminOrdersScreen(
                         viewModel.updateOrderStatus(order, targetStatus)
                     }
                 ) {
-                    Text("Konfirmasi")
+                    Text(stringResource(R.string.action_confirm))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { pendingStatusChange = null }) {
-                    Text("Batal")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         )
@@ -278,12 +281,12 @@ fun AdminOrdersScreen(
                         viewModel.deleteOrder(order)
                     }
                 ) {
-                    Text("Hapus")
+                    Text(stringResource(R.string.action_delete))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { pendingDeleteOrder = null }) {
-                    Text("Batal")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         )
@@ -315,7 +318,7 @@ fun AdminOrdersScreen(
                         IconButton(onClick = { previewImageUrl = null }) {
                             Icon(
                                 imageVector = Icons.Default.Close,
-                                contentDescription = "Tutup"
+                                contentDescription = stringResource(R.string.action_dismiss)
                             )
                         }
                     }
@@ -345,7 +348,10 @@ private fun AdminOrderCard(
     onRequestDelete: () -> Unit
 ) {
     val customerDisplay = order.user?.name?.takeIf { it.isNotBlank() }
-        ?: "Customer #${order.userId ?: "-"}"
+        ?: stringResource(
+            R.string.admin_orders_customer_fallback,
+            order.userId?.toString() ?: stringResource(R.string.empty_value_dash)
+        )
     val formattedDate = formatIsoDateShort(order.createdAt)
     val extraPairs = remember(order.extraAttributes) { order.extraAttributes.toDisplayPairs() }
     val proofUrl = remember(order.paymentProofUrl) {
@@ -374,7 +380,7 @@ private fun AdminOrderCard(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            text = "Pesanan #${order.id}",
+                            text = stringResource(R.string.order_number_format, order.id),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
@@ -406,7 +412,9 @@ private fun AdminOrderCard(
                 }
                 Icon(
                     imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                    contentDescription = null
+                    contentDescription = stringResource(
+                        if (expanded) R.string.action_hide_detail else R.string.action_show_detail
+                    )
                 )
             }
 
@@ -442,7 +450,7 @@ private fun AdminOrderCard(
                             )
                             extraPairs.forEach { (k, v) ->
                                 Text(
-                                    text = "$k: $v",
+                                    text = stringResource(R.string.key_value_format, k, v),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -464,7 +472,11 @@ private fun AdminOrderCard(
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
                                     Text(
-                                        text = item.product?.name ?: "Produk #${item.productId}",
+                                        text = item.product?.name?.takeIf { it.isNotBlank() }
+                                            ?: stringResource(
+                                                R.string.order_product_fallback,
+                                                item.productId
+                                            ),
                                         style = MaterialTheme.typography.bodyMedium,
                                         modifier = Modifier.weight(1f)
                                     )
@@ -520,7 +532,7 @@ private fun AdminOrderCard(
                                     .clickable { onPreviewProof(proofUrl) }
                             )
                             Text(
-                                text = "Ketuk gambar untuk memperbesar",
+                                text = stringResource(R.string.admin_orders_tap_to_zoom),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -635,13 +647,26 @@ private fun OrderStatusBadge(status: String) {
         color = container
     ) {
         Text(
-            text = status,
+            text = orderStatusLabel(status),
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.SemiBold,
             color = content,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
         )
     }
+}
+
+@Composable
+private fun orderStatusLabel(status: String): String = when {
+    status.equals(OrderStatus.PENDING_CONFIRMATION, ignoreCase = true) ->
+        stringResource(R.string.order_status_pending)
+    status.equals(OrderStatus.PROCESSING, ignoreCase = true) ->
+        stringResource(R.string.order_status_processing)
+    status.equals(OrderStatus.COMPLETED, ignoreCase = true) ->
+        stringResource(R.string.order_status_completed)
+    status.equals(OrderStatus.CANCELLED, ignoreCase = true) ->
+        stringResource(R.string.order_status_cancelled)
+    else -> status
 }
 
 @Composable
