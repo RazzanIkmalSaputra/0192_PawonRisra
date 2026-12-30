@@ -43,7 +43,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -51,7 +50,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.pawonrisra.app.R
-import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -61,11 +59,12 @@ fun AdminDashboardScreen(
     onNavigateCategories: () -> Unit,
     onNavigateProducts: () -> Unit,
     onNavigateStock: () -> Unit,
+    onNavigateOrders: () -> Unit,
+    onNavigateUsers: () -> Unit,
     onLogout: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
 
     val errorText = uiState.errorMessage?.asString()
     LaunchedEffect(errorText) {
@@ -74,11 +73,6 @@ fun AdminDashboardScreen(
             viewModel.clearMessages()
         }
     }
-
-    val ordersLabel = stringResource(R.string.admin_menu_orders)
-    val usersLabel = stringResource(R.string.admin_menu_users)
-    val ordersComingSoon = stringResource(R.string.admin_module_coming_soon, ordersLabel)
-    val usersComingSoon = stringResource(R.string.admin_module_coming_soon, usersLabel)
 
     Scaffold(
         topBar = {
@@ -225,22 +219,18 @@ fun AdminDashboardScreen(
                 item {
                     AdminMenuCard(
                         icon = Icons.Default.ShoppingBag,
-                        title = ordersLabel,
+                        title = stringResource(R.string.admin_menu_orders),
                         description = stringResource(R.string.admin_menu_orders_desc),
-                        onClick = {
-                            scope.launch { snackbarHostState.showSnackbar(ordersComingSoon) }
-                        }
+                        onClick = onNavigateOrders
                     )
                 }
 
                 item {
                     AdminMenuCard(
                         icon = Icons.Default.Group,
-                        title = usersLabel,
+                        title = stringResource(R.string.admin_menu_users),
                         description = stringResource(R.string.admin_menu_users_desc),
-                        onClick = {
-                            scope.launch { snackbarHostState.showSnackbar(usersComingSoon) }
-                        }
+                        onClick = onNavigateUsers
                     )
                 }
             }
