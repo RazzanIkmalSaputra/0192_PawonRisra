@@ -1,11 +1,13 @@
 package com.pawonrisra.app.data.remote
 
 import com.google.gson.JsonElement
+import com.pawonrisra.app.data.remote.dto.AdminUserDto
 import com.pawonrisra.app.data.remote.dto.ApiDataResponse
 import com.pawonrisra.app.data.remote.dto.ApiMessageResponse
 import com.pawonrisra.app.data.remote.dto.AuthResponse
 import com.pawonrisra.app.data.remote.dto.CategoryDto
 import com.pawonrisra.app.data.remote.dto.CategoryRequest
+import com.pawonrisra.app.data.remote.dto.CreateAdminUserRequest
 import com.pawonrisra.app.data.remote.dto.CreateOrderRequest
 import com.pawonrisra.app.data.remote.dto.CreateStockMovementRequest
 import com.pawonrisra.app.data.remote.dto.LoginRequest
@@ -15,7 +17,9 @@ import com.pawonrisra.app.data.remote.dto.RefreshResponse
 import com.pawonrisra.app.data.remote.dto.RefreshTokenRequest
 import com.pawonrisra.app.data.remote.dto.RegisterRequest
 import com.pawonrisra.app.data.remote.dto.RegisterResponse
+import com.pawonrisra.app.data.remote.dto.UpdateOrderStatusRequest
 import com.pawonrisra.app.data.remote.dto.UpdateStockMovementRequest
+import com.pawonrisra.app.data.remote.dto.UpdateUserStatusRequest
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import retrofit2.Response
@@ -127,6 +131,17 @@ interface ApiService {
         @Path("id") id: Int
     ): Response<ApiDataResponse<OrderDto>>
 
+    @PUT("orders/{id}/status")
+    suspend fun updateOrderStatus(
+        @Path("id") id: Int,
+        @Body request: UpdateOrderStatusRequest
+    ): Response<ApiDataResponse<OrderDto>>
+
+    @DELETE("orders/{id}")
+    suspend fun deleteOrder(
+        @Path("id") id: Int
+    ): Response<ApiMessageResponse>
+
     // --- STOCK MOVEMENTS (ADMIN) ---
     @GET("stock-movements")
     suspend fun getStockMovements(
@@ -146,6 +161,28 @@ interface ApiService {
 
     @DELETE("stock-movements/{id}")
     suspend fun deleteStockMovement(
+        @Path("id") id: Int
+    ): Response<ApiMessageResponse>
+
+    // --- USERS (ADMIN) ---
+    @GET("users")
+    suspend fun getUsers(
+        @Query("search") search: String? = null
+    ): Response<ApiDataResponse<List<AdminUserDto>>>
+
+    @POST("users")
+    suspend fun createAdminUser(
+        @Body request: CreateAdminUserRequest
+    ): Response<ApiDataResponse<AdminUserDto>>
+
+    @PUT("users/{id}")
+    suspend fun updateUserStatus(
+        @Path("id") id: Int,
+        @Body request: UpdateUserStatusRequest
+    ): Response<ApiDataResponse<AdminUserDto>>
+
+    @DELETE("users/{id}")
+    suspend fun deleteUser(
         @Path("id") id: Int
     ): Response<ApiMessageResponse>
 }
