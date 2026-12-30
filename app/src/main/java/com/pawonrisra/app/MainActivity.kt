@@ -21,18 +21,25 @@ import com.pawonrisra.app.data.repository.AuthRepository
 import com.pawonrisra.app.data.repository.CatalogRepository
 import com.pawonrisra.app.data.repository.OrderRepository
 import com.pawonrisra.app.data.repository.StockRepository
+import com.pawonrisra.app.data.repository.UserRepository
 import com.pawonrisra.app.ui.admin.AdminCategoriesScreen
 import com.pawonrisra.app.ui.admin.AdminCategoryViewModel
 import com.pawonrisra.app.ui.admin.AdminCategoryViewModelFactory
 import com.pawonrisra.app.ui.admin.AdminDashboardScreen
 import com.pawonrisra.app.ui.admin.AdminDashboardViewModel
 import com.pawonrisra.app.ui.admin.AdminDashboardViewModelFactory
+import com.pawonrisra.app.ui.admin.AdminOrderViewModel
+import com.pawonrisra.app.ui.admin.AdminOrderViewModelFactory
+import com.pawonrisra.app.ui.admin.AdminOrdersScreen
 import com.pawonrisra.app.ui.admin.AdminProductViewModel
 import com.pawonrisra.app.ui.admin.AdminProductViewModelFactory
 import com.pawonrisra.app.ui.admin.AdminProductsScreen
 import com.pawonrisra.app.ui.admin.AdminStockScreen
 import com.pawonrisra.app.ui.admin.AdminStockViewModel
 import com.pawonrisra.app.ui.admin.AdminStockViewModelFactory
+import com.pawonrisra.app.ui.admin.AdminUserViewModel
+import com.pawonrisra.app.ui.admin.AdminUserViewModelFactory
+import com.pawonrisra.app.ui.admin.AdminUsersScreen
 import com.pawonrisra.app.ui.auth.AuthViewModel
 import com.pawonrisra.app.ui.auth.AuthViewModelFactory
 import com.pawonrisra.app.ui.auth.LoginScreen
@@ -66,6 +73,7 @@ class MainActivity : ComponentActivity() {
         val orderViewModelFactory = OrderViewModelFactory(orderRepository, fileStorageHelper)
 
         val stockRepository = StockRepository(RetrofitClient.apiService)
+        val userRepository = UserRepository(RetrofitClient.apiService)
 
         val adminDashboardViewModelFactory = AdminDashboardViewModelFactory(
             orderRepository = orderRepository,
@@ -80,6 +88,8 @@ class MainActivity : ComponentActivity() {
             stockRepository = stockRepository,
             catalogRepository = catalogRepository
         )
+        val adminOrderViewModelFactory = AdminOrderViewModelFactory(orderRepository)
+        val adminUserViewModelFactory = AdminUserViewModelFactory(userRepository)
 
         setContent {
             PawonRisraTheme {
@@ -98,8 +108,13 @@ class MainActivity : ComponentActivity() {
                     viewModel(factory = adminProductViewModelFactory)
                 val adminStockViewModel: AdminStockViewModel =
                     viewModel(factory = adminStockViewModelFactory)
+                val adminOrderViewModel: AdminOrderViewModel =
+                    viewModel(factory = adminOrderViewModelFactory)
+                val adminUserViewModel: AdminUserViewModel =
+                    viewModel(factory = adminUserViewModelFactory)
 
                 val userName by authViewModel.userName.collectAsState(initial = null)
+                val currentUserEmail by tokenManager.userEmail.collectAsState(initial = null)
                 val catalogUiState by catalogViewModel.uiState.collectAsState()
                 val orderUiState by orderViewModel.uiState.collectAsState()
 
@@ -174,11 +189,19 @@ class MainActivity : ComponentActivity() {
                                 onNavigateStock = {
                                     navController.navigate(Routes.ADMIN_STOCK)
                                 },
+                                onNavigateOrders = {
+                                    navController.navigate(Routes.ADMIN_ORDERS)
+                                },
+                                onNavigateUsers = {
+                                    navController.navigate(Routes.ADMIN_USERS)
+                                },
                                 onLogout = {
                                     adminDashboardViewModel.clearState()
                                     adminCategoryViewModel.clearState()
                                     adminProductViewModel.clearState()
                                     adminStockViewModel.clearState()
+                                    adminOrderViewModel.clearState()
+                                    adminUserViewModel.clearState()
                                     catalogViewModel.clearState()
                                     orderViewModel.clearState()
                                     authViewModel.logout()
@@ -218,6 +241,29 @@ class MainActivity : ComponentActivity() {
 
                             AdminStockScreen(
                                 viewModel = adminStockViewModel,
+                                onBack = { navController.popBackStack() }
+                            )
+                        }
+
+                        composable(Routes.ADMIN_ORDERS) {
+                            LaunchedEffect(Unit) {
+                                adminOrderViewModel.loadOrders()
+                            }
+
+                            AdminOrdersScreen(
+                                viewModel = adminOrderViewModel,
+                                onBack = { navController.popBackStack() }
+                            )
+                        }
+
+                        composable(Routes.ADMIN_USERS) {
+                            LaunchedEffect(Unit) {
+                                adminUserViewModel.loadUsers()
+                            }
+
+                            AdminUsersScreen(
+                                currentUserEmail = currentUserEmail.orEmpty(),
+                                viewModel = adminUserViewModel,
                                 onBack = { navController.popBackStack() }
                             )
                         }
