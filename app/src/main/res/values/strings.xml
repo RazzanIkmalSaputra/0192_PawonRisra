@@ -270,6 +270,9 @@
     <string name="admin_orders_status_updated">Status pesanan berhasil diperbarui menjadi %1$s.</string>
     <string name="admin_orders_deleted">Pesanan #%1$d berhasil dihapus.</string>
     <string name="admin_orders_invalid_transition">Perubahan status pesanan tidak valid.</string>
+    <string name="admin_orders_error_load">Gagal memuat daftar pesanan.</string>
+    <string name="admin_orders_error_update">Gagal memperbarui status pesanan.</string>
+    <string name="admin_orders_error_delete">Gagal menghapus pesanan.</string>
 
     <!-- Admin - Kelola Pengguna (Tahap 5) -->
     <string name="admin_users_title">Kelola Pengguna</string>
@@ -296,5 +299,9 @@
     <string name="admin_users_created">Akun Admin berhasil ditambahkan.</string>
     <string name="admin_users_status_updated">Status akun berhasil diperbarui.</string>
     <string name="admin_users_deleted">Akun pengguna berhasil dihapus.</string>
+    <string name="admin_users_error_load">Gagal memuat daftar pengguna.</string>
+    <string name="admin_users_error_create">Gagal menambahkan akun admin.</string>
+    <string name="admin_users_error_update">Gagal memperbarui status pengguna.</string>
+    <string name="admin_users_error_delete">Gagal menghapus akun pengguna.</string>
 
 </resources>
