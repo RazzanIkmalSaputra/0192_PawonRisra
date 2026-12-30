@@ -109,7 +109,7 @@ fun AdminUsersScreen(
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Kembali"
+                            contentDescription = stringResource(R.string.action_back)
                         )
                     }
                 },
@@ -234,12 +234,12 @@ fun AdminUsersScreen(
                         viewModel.deleteUser(user, currentUserEmail)
                     }
                 ) {
-                    Text("Hapus")
+                    Text(stringResource(R.string.action_delete))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { deletingUser = null }) {
-                    Text("Batal")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         )
@@ -395,7 +395,7 @@ private fun AdminUserCard(
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Hapus")
+                    Text(stringResource(R.string.action_delete))
                 }
             }
         }
@@ -459,7 +459,13 @@ private fun AddAdminUserDialog(
                                 } else {
                                     Icons.Default.Visibility
                                 },
-                                contentDescription = null
+                                contentDescription = stringResource(
+                                    if (passwordVisible) {
+                                        R.string.action_hide_password
+                                    } else {
+                                        R.string.action_show_password
+                                    }
+                                )
                             )
                         }
                     },
@@ -486,12 +492,12 @@ private fun AddAdminUserDialog(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                 }
-                Text("Simpan")
+                Text(stringResource(R.string.action_save))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, enabled = !isSubmitting) {
-                Text("Batal")
+                Text(stringResource(R.string.action_cancel))
             }
         }
     )
@@ -548,12 +554,12 @@ private fun EditUserStatusDialog(
         },
         confirmButton = {
             Button(onClick = { onConfirm(selectedStatus) }) {
-                Text("Simpan")
+                Text(stringResource(R.string.action_save))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Batal")
+                Text(stringResource(R.string.action_cancel))
             }
         }
     )
