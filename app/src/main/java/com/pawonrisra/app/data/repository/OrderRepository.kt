@@ -4,9 +4,11 @@ import com.pawonrisra.app.data.remote.ApiErrorHelper
 import com.pawonrisra.app.data.remote.ApiException
 import com.pawonrisra.app.data.remote.ApiService
 import com.pawonrisra.app.data.remote.dto.ApiDataResponse
+import com.pawonrisra.app.data.remote.dto.ApiMessageResponse
 import com.pawonrisra.app.data.remote.dto.CreateOrderRequest
 import com.pawonrisra.app.data.remote.dto.OrderDto
 import com.pawonrisra.app.data.remote.dto.OrderItemRequest
+import com.pawonrisra.app.data.remote.dto.UpdateOrderStatusRequest
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.asRequestBody
@@ -62,6 +64,20 @@ class OrderRepository(private val apiService: ApiService) {
         apiService.cancelOrder(orderId)
     }
 
+    suspend fun updateOrderStatus(
+        orderId: Int,
+        status: String
+    ): Result<String?> = safeAction {
+        apiService.updateOrderStatus(
+            id = orderId,
+            request = UpdateOrderStatusRequest(status = status)
+        )
+    }
+
+    suspend fun deleteOrder(orderId: Int): Result<String?> = safeMessage {
+        apiService.deleteOrder(orderId)
+    }
+
     private suspend fun <T> safeUnwrap(
         call: suspend () -> Response<ApiDataResponse<T>>
     ): Result<T> {
@@ -84,6 +100,25 @@ class OrderRepository(private val apiService: ApiService) {
 
     private suspend fun <T> safeAction(
         call: suspend () -> Response<ApiDataResponse<T>>
+    ): Result<String?> {
+        return try {
+            val response = call()
+            if (response.isSuccessful) {
+                Result.success(response.body()?.message)
+            } else {
+                Result.failure(
+                    ApiException(
+                        serverMessage = ApiErrorHelper.parseServerMessage(response.errorBody()?.string())
+                    )
+                )
+            }
+        } catch (e: Exception) {
+            Result.failure(ApiException(isNetworkError = true, detail = e.localizedMessage))
+        }
+    }
+
+    private suspend fun safeMessage(
+        call: suspend () -> Response<ApiMessageResponse>
     ): Result<String?> {
         return try {
             val response = call()
