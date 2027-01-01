@@ -10,6 +10,20 @@ import java.io.FileOutputStream
 import java.util.Locale
 
 class InvalidImageFormatException : Exception()
+class InvalidFilePathException : Exception()
+
+enum class LocalFileCategory {
+    PRODUCT_IMAGE,
+    PAYMENT_PROOF
+}
+
+data class SavedLocalFile(
+    val file: File,
+    val name: String,
+    val category: LocalFileCategory,
+    val sizeBytes: Long,
+    val lastModified: Long
+)
 
 class FileStorageHelper(private val context: Context) {
 
@@ -47,6 +61,52 @@ class FileStorageHelper(private val context: Context) {
             fileNamePrefix = PRODUCT_FILE_PREFIX,
             uri = uri
         )
+
+    suspend fun listSavedFiles(): List<SavedLocalFile> = withContext(Dispatchers.IO) {
+        val result = mutableListOf<SavedLocalFile>()
+        listOf(
+            PRODUCT_IMAGE_DIR to LocalFileCategory.PRODUCT_IMAGE,
+            PAYMENT_PROOF_DIR to LocalFileCategory.PAYMENT_PROOF
+        ).forEach { (dirName, category) ->
+            val dir = File(context.filesDir, dirName)
+            if (dir.exists() && dir.isDirectory) {
+                dir.listFiles()
+                    ?.filter { it.isFile }
+                    ?.forEach { file ->
+                        result.add(
+                            SavedLocalFile(
+                                file = file,
+                                name = file.name,
+                                category = category,
+                                sizeBytes = file.length(),
+                                lastModified = file.lastModified()
+                            )
+                        )
+                    }
+            }
+        }
+        result.sortedByDescending { it.lastModified }
+    }
+
+    suspend fun deleteSavedFile(file: File): Result<Boolean> = withContext(Dispatchers.IO) {
+        try {
+            val basePath = context.filesDir.canonicalPath.trimEnd(File.separatorChar) + File.separator
+            if (!file.canonicalPath.startsWith(basePath)) {
+                return@withContext Result.failure(InvalidFilePathException())
+            }
+            if (!file.exists()) {
+                return@withContext Result.success(false)
+            }
+            Result.success(file.delete())
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun deleteSavedFileByPath(path: String?): Result<Boolean> {
+        if (path.isNullOrBlank()) return Result.success(false)
+        return deleteSavedFile(File(path))
+    }
 
     fun getFileName(uri: Uri): String? = queryDisplayName(uri)
 
