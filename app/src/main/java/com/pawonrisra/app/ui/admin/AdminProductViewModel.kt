@@ -8,6 +8,7 @@ import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.pawonrisra.app.R
 import com.pawonrisra.app.data.local.FileStorageHelper
+import com.pawonrisra.app.data.local.FileTooLargeException
 import com.pawonrisra.app.data.local.InvalidImageFormatException
 import com.pawonrisra.app.data.remote.dto.CategoryDto
 import com.pawonrisra.app.data.remote.dto.ProductDto
@@ -290,10 +291,10 @@ class AdminProductViewModel(
                 val imagePart = state.selectedImageUri?.let { uri ->
                     val copyResult = fileStorageHelper.saveProductImageCopy(uri)
                     val savedFile = copyResult.getOrElse { err ->
-                        val errRes = if (err is InvalidImageFormatException) {
-                            R.string.error_product_image_format
-                        } else {
-                            R.string.error_product_image_save
+                        val errRes = when (err) {
+                            is InvalidImageFormatException -> R.string.error_product_image_format
+                            is FileTooLargeException -> R.string.error_image_too_large
+                            else -> R.string.error_product_image_save
                         }
                         _uiState.update {
                             it.copy(isSaving = false, formErrorMessage = UiText.Resource(errRes))
