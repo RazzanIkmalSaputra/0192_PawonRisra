@@ -58,14 +58,10 @@ import coil.compose.AsyncImage
 import com.pawonrisra.app.R
 import com.pawonrisra.app.data.local.LocalFileCategory
 import com.pawonrisra.app.data.local.SavedLocalFile
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import com.pawonrisra.app.ui.util.formatFileDate
 
 private const val BYTES_PER_KB = 1024L
 private const val BYTES_PER_MB = BYTES_PER_KB * BYTES_PER_KB
-private const val DATE_PATTERN_SAVED_FILE = "dd MMM yyyy, HH:mm"
-private const val LOCALE_TAG_ID = "id-ID"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -263,7 +259,7 @@ private fun SavedFileCard(
         else ->
             stringResource(R.string.saved_files_size_bytes, item.sizeBytes)
     }
-    val dateText = remember(item.lastModified) { formatSavedDate(item.lastModified) }
+    val dateText = remember(item.lastModified) { formatFileDate(item.lastModified) }
 
     Card(
         modifier = Modifier
@@ -321,9 +317,4 @@ private fun SavedFileCard(
             }
         }
     }
-}
-
-private fun formatSavedDate(millis: Long): String {
-    val formatter = SimpleDateFormat(DATE_PATTERN_SAVED_FILE, Locale.forLanguageTag(LOCALE_TAG_ID))
-    return formatter.format(Date(millis))
 }
