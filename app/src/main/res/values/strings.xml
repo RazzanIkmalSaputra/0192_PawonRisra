@@ -337,4 +337,5 @@
     <string name="saved_files_size_kb">%1$.1f KB</string>
     <string name="saved_files_size_bytes">%1$d B</string>
     <string name="saved_files_meta_format">%1$s • %2$s</string>
+    <string name="stock_product_option_format">%1$s (%2$s)</string>
 </resources>
