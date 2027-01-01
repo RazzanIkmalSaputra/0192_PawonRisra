@@ -10,6 +10,7 @@ import com.pawonrisra.app.data.remote.ApiService
 import com.pawonrisra.app.data.remote.dto.ApiDataResponse
 import com.pawonrisra.app.data.remote.dto.ApiMessageResponse
 import com.pawonrisra.app.data.remote.dto.CreateStockMovementRequest
+import com.pawonrisra.app.data.remote.dto.ProductDto
 import com.pawonrisra.app.data.remote.dto.StockMovementDto
 import com.pawonrisra.app.data.remote.dto.StockOverviewResult
 import com.pawonrisra.app.data.remote.dto.StockProductSummaryDto
@@ -162,7 +163,7 @@ class StockRepository(private val apiService: ApiService) {
                 id = id,
                 name = obj.optString("name").orEmpty(),
                 stock = obj.optInt("stock") ?: 0,
-                minStock = obj.optInt("min_stock", "minStock") ?: 0,
+                minStock = obj.optInt("min_stock", "minStock") ?: ProductDto.DEFAULT_MIN_STOCK,
                 categoryName = obj.optString("category_name", "categoryName")
                     ?: categoryObj?.optString("name")
             )
