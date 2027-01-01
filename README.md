@@ -1,5 +1,13 @@
 # 0192_PawonRisra (Android)
 
+Aplikasi mobile e-commerce dan manajemen operasional UMKM **Pawon Risra** berbasis Kotlin & Jetpack Compose (MVVM, Material Design 3, Navigation Compose, Retrofit/OkHttp, Preferences DataStore, dan Coil — tanpa SQLite/Room).
+
+- **Base URL API (Emulator):** `http://10.0.2.2:3000/api/`
+- **Endpoint Utama:** `/auth`, `/categories`, `/products`, `/orders`, `/stock-movements`, `/users`
+- **Akun Bawaan:**
+  - Admin: `admin@pawonrisra.com` / `admin123`
+  - Customer: `customer@pawonrisra.com` / `customer123`
+
 ## Linimasa Pengembangan
 Berikut adalah linimasa pengembangan proyek **Pawon Risra** yang direkonstruksi secara riil berdasarkan riwayat *git commit*:
 
@@ -59,4 +67,8 @@ Berikut adalah linimasa pengembangan proyek **Pawon Risra** yang direkonstruksi 
   - Pengelolaan job coroutine dan ekstraksi konstanta pesan error (`6fc18ec`, `ad595a7`), serta penghapusan fungsi `addCategory`, `deleteCategory`, dan `deleteProduct` di `CatalogViewModel` (`bb7be49`).
   - Pembersihan file bukti pembayaran saat upload gagal/dibatalkan (`42d6769`), serta implementasi search debounce, pencegahan aksi duplikat, dan pembersihan state di `OrderViewModel` (`52de863`).
   - Perbaikan state pencarian dan logika tombol di `CustomerOrdersScreen` (`4374fd5`), penambahan label jenis mutasi stok dan pembaruan format pilihan produk di `AdminStockScreen` (`97f1e3f`), serta penggunaan `ProductDto.DEFAULT_MIN_STOCK` di `StockRepository` (`8af1412`).
-  - Pembaruan `targetSdk` menjadi `36` di `app/build.gradle.kts` (`5392164`).
+  - Pembaruan `targetSdk` menjadi `36` di `app/build.gradle.kts` (`5392164`) serta integrasi peningkatan pengalaman pengguna pada Splash, Profil, dan Berkas Tersimpan (`0e40d7b`).
+- **Validasi Ukuran File, Perbaikan Atribut, Konstanta & Dokumentasi Akhir**:
+  - Pembaruan linimasa dan struktur dokumentasi `README.md` (`dce3e2d`, `d02e9ae`).
+  - Penambahan validasi ukuran file maksimum dan `FileTooLargeException` di `FileStorageHelper` (`e0c9c3c`), penanganan error `FileTooLargeException` di `AdminProductViewModel` (`dfbdf68`) dan `OrderViewModel` (`0e1b7cc`), serta penambahan string resource `error_image_too_large` (`bb12016`).
+  - Pembaruan `extraAttributes` menjadi `emptyMap` saat bernilai null di `CatalogRepository` (`493720e`), serta ekstraksi konstanta kunci JSON dan nilai default di `StockRepository` (`b1d188c`).
