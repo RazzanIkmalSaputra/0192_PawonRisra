@@ -14,12 +14,16 @@ import com.pawonrisra.app.data.remote.dto.ProductDto
 import com.pawonrisra.app.data.repository.OrderRepository
 import com.pawonrisra.app.ui.util.UiText
 import com.pawonrisra.app.ui.util.toUiText
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
 
 data class CartItem(
     val product: ProductDto,
@@ -273,37 +277,57 @@ class OrderViewModel(
             _uiState.update {
                 it.copy(uploadingOrderId = orderId, errorMessage = null, successMessage = null)
             }
-            val saveResult = fileStorageHelper.savePaymentProofCopy(orderId, imageUri)
-            val savedFile = saveResult.getOrElse { err ->
-                val msg = if (err is InvalidImageFormatException) {
-                    UiText.Resource(R.string.error_payment_proof_format)
-                } else {
-                    UiText.Resource(R.string.error_payment_proof_save)
-                }
-                _uiState.update { it.copy(uploadingOrderId = null, errorMessage = msg) }
-                return@launch
-            }
 
-            val mimeType = fileStorageHelper.getImageMimeType(savedFile)
-            val uploadResult = repository.uploadPaymentProof(orderId, savedFile, mimeType)
-            uploadResult.fold(
-                onSuccess = { msg ->
-                    val successText = msg?.takeIf { it.isNotBlank() }?.let { UiText.Dynamic(it) }
-                        ?: UiText.Resource(R.string.success_payment_proof_upload)
-                    _uiState.update {
-                        it.copy(uploadingOrderId = null, successMessage = successText)
+            var savedFile: File? = null
+            try {
+                val saveResult = fileStorageHelper.savePaymentProofCopy(orderId, imageUri)
+                savedFile = saveResult.getOrElse { err ->
+                    val msg = if (err is InvalidImageFormatException) {
+                        UiText.Resource(R.string.error_payment_proof_format)
+                    } else {
+                        UiText.Resource(R.string.error_payment_proof_save)
                     }
-                    loadMyOrders()
-                },
-                onFailure = { err ->
-                    _uiState.update {
-                        it.copy(
-                            uploadingOrderId = null,
-                            errorMessage = err.toUiText(R.string.error_payment_proof_upload)
-                        )
+                    _uiState.update { it.copy(uploadingOrderId = null, errorMessage = msg) }
+                    return@launch
+                }
+
+                val mimeType = fileStorageHelper.getImageMimeType(savedFile)
+                val uploadResult = repository.uploadPaymentProof(orderId, savedFile, mimeType)
+                uploadResult.fold(
+                    onSuccess = { msg ->
+                        val successText = msg?.takeIf { it.isNotBlank() }?.let { UiText.Dynamic(it) }
+                            ?: UiText.Resource(R.string.success_payment_proof_upload)
+                        _uiState.update {
+                            it.copy(uploadingOrderId = null, successMessage = successText)
+                        }
+                        loadMyOrders()
+                    },
+                    onFailure = { err ->
+                        fileStorageHelper.deleteSavedFile(savedFile)
+                        _uiState.update {
+                            it.copy(
+                                uploadingOrderId = null,
+                                errorMessage = err.toUiText(R.string.error_payment_proof_upload)
+                            )
+                        }
+                    }
+                )
+            } catch (e: CancellationException) {
+                savedFile?.let { file ->
+                    withContext(NonCancellable) {
+                        fileStorageHelper.deleteSavedFile(file)
                     }
                 }
-            )
+                throw e
+            } catch (e: Exception) {
+                savedFile?.let { fileStorageHelper.deleteSavedFile(it) }
+                _uiState.update {
+                    it.copy(
+                        uploadingOrderId = null,
+                        errorMessage = e.toUiText(R.string.error_payment_proof_upload)
+                    )
+                }
+            }
         }
     }
 
@@ -363,6 +387,10 @@ class OrderViewModelFactory(
             @Suppress("UNCHECKED_CAST")
             return OrderViewModel(repository, fileStorageHelper) as T
         }
-        throw IllegalArgumentException("Unknown ViewModel class")
+        throw IllegalArgumentException(ERROR_UNKNOWN_VIEWMODEL)
+    }
+
+    companion object {
+        private const val ERROR_UNKNOWN_VIEWMODEL = "Unknown ViewModel class"
     }
 }
