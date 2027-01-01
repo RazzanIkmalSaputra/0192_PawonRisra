@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.Badge
@@ -40,7 +41,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,10 +66,11 @@ fun CustomerCatalogScreen(
     onProductClick: (ProductDto) -> Unit,
     onCartClick: () -> Unit,
     onOrdersClick: () -> Unit,
+    onProfileClick: () -> Unit,
     onLogout: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    var searchInput by remember { mutableStateOf(uiState.searchQuery) }
+    var searchInput by rememberSaveable { mutableStateOf(uiState.searchQuery) }
 
     Scaffold(
         topBar = {
@@ -109,6 +111,12 @@ fun CustomerCatalogScreen(
                                 contentDescription = stringResource(R.string.action_cart)
                             )
                         }
+                    }
+                    IconButton(onClick = onProfileClick) {
+                        Icon(
+                            imageVector = Icons.Default.Person,
+                            contentDescription = stringResource(R.string.profile_title)
+                        )
                     }
                     IconButton(onClick = onLogout) {
                         Icon(
