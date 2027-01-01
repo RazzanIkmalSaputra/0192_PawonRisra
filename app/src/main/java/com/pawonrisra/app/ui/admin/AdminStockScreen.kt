@@ -238,7 +238,7 @@ fun AdminStockScreen(
                 Text(
                     stringResource(
                         R.string.dialog_delete_stock_message,
-                        target.type,
+                        stockMovementTypeLabel(target.type),
                         target.quantity,
                         prodName
                     )
@@ -374,7 +374,7 @@ private fun StockMovementCard(
                     ) {
                         Surface(color = badgeBg, shape = RoundedCornerShape(6.dp)) {
                             Text(
-                                text = movement.type,
+                                text = stockMovementTypeLabel(movement.type),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = badgeTextColor,
@@ -488,7 +488,15 @@ private fun AddStockMovementDialog(
     var productExpanded by remember { mutableStateOf(false) }
     val selectedProduct = uiState.allProducts.find { it.id == uiState.selectedProductId }
     val selectedProductLabel = if (selectedProduct != null) {
-        "${selectedProduct.name} (${stringResource(R.string.product_stock_summary_format, selectedProduct.stock, selectedProduct.minStock)})"
+        stringResource(
+            R.string.stock_product_option_format,
+            selectedProduct.name,
+            stringResource(
+                R.string.product_stock_summary_format,
+                selectedProduct.stock,
+                selectedProduct.minStock
+            )
+        )
     } else {
         ""
     }
@@ -557,7 +565,15 @@ private fun AddStockMovementDialog(
                             DropdownMenuItem(
                                 text = {
                                     Text(
-                                        "${product.name} (${stringResource(R.string.product_stock_summary_format, product.stock, product.minStock)})"
+                                        stringResource(
+                                            R.string.stock_product_option_format,
+                                            product.name,
+                                            stringResource(
+                                                R.string.product_stock_summary_format,
+                                                product.stock,
+                                                product.minStock
+                                            )
+                                        )
                                     )
                                 },
                                 onClick = {
@@ -660,7 +676,7 @@ private fun EditStockMovementDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = "${movement.type} • ${movement.quantity}",
+                    text = "${stockMovementTypeLabel(movement.type)} • ${movement.quantity}",
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -717,4 +733,11 @@ private fun EditStockMovementDialog(
             }
         }
     )
+}
+
+@Composable
+private fun stockMovementTypeLabel(type: String): String = when {
+    type.equals(StockMovementType.IN, ignoreCase = true) -> stringResource(R.string.stock_type_in)
+    type.equals(StockMovementType.OUT, ignoreCase = true) -> stringResource(R.string.stock_type_out)
+    else -> type
 }
