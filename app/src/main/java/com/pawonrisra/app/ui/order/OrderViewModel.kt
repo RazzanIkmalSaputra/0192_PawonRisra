@@ -17,6 +17,7 @@ import com.pawonrisra.app.ui.util.toUiText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -163,6 +164,7 @@ class OrderViewModel(
     }
 
     fun submitOrder() {
+        if (_uiState.value.isSubmittingOrder) return
         val state = _uiState.value
         if (state.cartItems.isEmpty()) {
             _uiState.update {
@@ -221,7 +223,7 @@ class OrderViewModel(
                 it.copy(isSubmittingOrder = true, errorMessage = null, successMessage = null)
             }
             val result = repository.createOrder(
-                shippingAddress = state.shippingAddress,
+                shippingAddress = state.shippingAddress.trim(),
                 extraAttributes = parsedAttributes.takeIf { it.isNotEmpty() },
                 items = items
             )
@@ -232,12 +234,13 @@ class OrderViewModel(
                             cartItems = emptyList(),
                             shippingAddress = "",
                             extraAttributes = emptyList(),
+                            searchQuery = "",
                             isSubmittingOrder = false,
                             orderCreatedSuccess = true,
                             successMessage = UiText.Resource(R.string.success_order_created)
                         )
                     }
-                    loadMyOrders()
+                    loadMyOrders(search = "")
                 },
                 onFailure = { err ->
                     _uiState.update {
@@ -251,28 +254,43 @@ class OrderViewModel(
         }
     }
 
+    fun onSearchQueryChange(query: String) {
+        _uiState.update { it.copy(searchQuery = query) }
+        ordersJob?.cancel()
+        ordersJob = viewModelScope.launch {
+            delay(SEARCH_DEBOUNCE_MS)
+            fetchMyOrders(query)
+        }
+    }
+
     fun loadMyOrders(search: String = _uiState.value.searchQuery) {
         ordersJob?.cancel()
         ordersJob = viewModelScope.launch {
-            _uiState.update {
-                it.copy(isLoadingOrders = true, searchQuery = search, errorMessage = null)
-            }
-            val result = repository.getMyOrders(search = search)
-            _uiState.update { state ->
-                result.fold(
-                    onSuccess = { state.copy(isLoadingOrders = false, orders = it) },
-                    onFailure = { err ->
-                        state.copy(
-                            isLoadingOrders = false,
-                            errorMessage = err.toUiText(R.string.error_orders_load)
-                        )
-                    }
-                )
-            }
+            _uiState.update { it.copy(searchQuery = search) }
+            fetchMyOrders(search)
+        }
+    }
+
+    private suspend fun fetchMyOrders(search: String) {
+        _uiState.update {
+            it.copy(isLoadingOrders = true, errorMessage = null)
+        }
+        val result = repository.getMyOrders(search = search)
+        _uiState.update { state ->
+            result.fold(
+                onSuccess = { state.copy(isLoadingOrders = false, orders = it) },
+                onFailure = { err ->
+                    state.copy(
+                        isLoadingOrders = false,
+                        errorMessage = err.toUiText(R.string.error_orders_load)
+                    )
+                }
+            )
         }
     }
 
     fun uploadPaymentProof(orderId: Int, imageUri: Uri) {
+        if (_uiState.value.uploadingOrderId != null || _uiState.value.cancellingOrderId != null) return
         viewModelScope.launch {
             _uiState.update {
                 it.copy(uploadingOrderId = orderId, errorMessage = null, successMessage = null)
@@ -332,6 +350,7 @@ class OrderViewModel(
     }
 
     fun cancelOrder(order: OrderDto) {
+        if (_uiState.value.uploadingOrderId != null || _uiState.value.cancellingOrderId != null) return
         if (!order.status.equals(OrderStatus.PENDING_CONFIRMATION, ignoreCase = true)) {
             _uiState.update {
                 it.copy(errorMessage = UiText.Resource(R.string.error_order_cancel_status))
@@ -375,6 +394,10 @@ class OrderViewModel(
     fun clearState() {
         ordersJob?.cancel()
         _uiState.value = OrderUiState()
+    }
+
+    companion object {
+        private const val SEARCH_DEBOUNCE_MS = 300L
     }
 }
 
