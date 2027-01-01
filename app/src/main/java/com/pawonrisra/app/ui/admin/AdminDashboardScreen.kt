@@ -21,6 +21,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material.icons.filled.SwapVert
@@ -61,6 +62,7 @@ fun AdminDashboardScreen(
     onNavigateStock: () -> Unit,
     onNavigateOrders: () -> Unit,
     onNavigateUsers: () -> Unit,
+    onNavigateProfile: () -> Unit,
     onLogout: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -100,6 +102,12 @@ fun AdminDashboardScreen(
                             contentDescription = stringResource(R.string.action_refresh)
                         )
                     }
+                    IconButton(onClick = onNavigateProfile) {
+                        Icon(
+                            imageVector = Icons.Default.Person,
+                            contentDescription = stringResource(R.string.profile_title)
+                        )
+                    }
                     IconButton(onClick = onLogout) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ExitToApp,
@@ -133,7 +141,6 @@ fun AdminDashboardScreen(
                     )
                 }
 
-                // Metrik Utama: Total Pendapatan (Pesanan Selesai)
                 item {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
@@ -159,7 +166,6 @@ fun AdminDashboardScreen(
                     }
                 }
 
-                // Metrik Sekunder: Pesanan Aktif & Stok Menipis
                 item {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
