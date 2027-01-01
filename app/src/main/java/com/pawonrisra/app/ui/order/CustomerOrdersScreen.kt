@@ -80,7 +80,6 @@ fun CustomerOrdersScreen(
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    var searchInput by rememberSaveable { mutableStateOf(uiState.searchQuery) }
     var expandedOrderId by rememberSaveable { mutableStateOf<Int?>(null) }
     var pendingUploadOrderId by rememberSaveable { mutableStateOf<Int?>(null) }
     var orderToCancel by remember { mutableStateOf<OrderDto?>(null) }
@@ -131,7 +130,7 @@ fun CustomerOrdersScreen(
             },
             dismissButton = {
                 TextButton(onClick = { orderToCancel = null }) {
-                    Text(stringResource(R.string.action_dismiss))
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         )
@@ -150,7 +149,7 @@ fun CustomerOrdersScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = { viewModel.loadMyOrders(search = searchInput) }) {
+                    IconButton(onClick = { viewModel.loadMyOrders() }) {
                         Icon(
                             imageVector = Icons.Default.Refresh,
                             contentDescription = stringResource(R.string.action_refresh)
@@ -168,19 +167,13 @@ fun CustomerOrdersScreen(
                 .padding(horizontal = 16.dp)
         ) {
             OutlinedTextField(
-                value = searchInput,
-                onValueChange = {
-                    searchInput = it
-                    viewModel.loadMyOrders(search = it)
-                },
+                value = uiState.searchQuery,
+                onValueChange = { viewModel.onSearchQueryChange(it) },
                 placeholder = { Text(stringResource(R.string.search_order_placeholder)) },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 trailingIcon = {
-                    if (searchInput.isNotEmpty()) {
-                        IconButton(onClick = {
-                            searchInput = ""
-                            viewModel.loadMyOrders(search = "")
-                        }) {
+                    if (uiState.searchQuery.isNotEmpty()) {
+                        IconButton(onClick = { viewModel.loadMyOrders(search = "") }) {
                             Icon(
                                 imageVector = Icons.Default.Close,
                                 contentDescription = stringResource(R.string.action_clear_search)
@@ -222,6 +215,7 @@ fun CustomerOrdersScreen(
                     }
                 }
                 else -> {
+                    val hasActiveAction = uiState.uploadingOrderId != null || uiState.cancellingOrderId != null
                     LazyColumn(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                         contentPadding = PaddingValues(vertical = 8.dp),
@@ -233,6 +227,7 @@ fun CustomerOrdersScreen(
                                 isExpanded = expandedOrderId == order.id,
                                 isUploading = uiState.uploadingOrderId == order.id,
                                 isCancelling = uiState.cancellingOrderId == order.id,
+                                hasActiveAction = hasActiveAction,
                                 onToggleExpand = {
                                     expandedOrderId = if (expandedOrderId == order.id) null else order.id
                                 },
@@ -258,6 +253,7 @@ private fun OrderCard(
     isExpanded: Boolean,
     isUploading: Boolean,
     isCancelling: Boolean,
+    hasActiveAction: Boolean,
     onToggleExpand: () -> Unit,
     onUploadPaymentProof: () -> Unit,
     onCancelClick: () -> Unit
@@ -437,7 +433,7 @@ private fun OrderCard(
                     Spacer(modifier = Modifier.height(4.dp))
                     Button(
                         onClick = onUploadPaymentProof,
-                        enabled = !isUploading && !isCancelling,
+                        enabled = !hasActiveAction,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         if (isUploading) {
@@ -467,7 +463,7 @@ private fun OrderCard(
 
                     OutlinedButton(
                         onClick = onCancelClick,
-                        enabled = !isUploading && !isCancelling,
+                        enabled = !hasActiveAction,
                         colors = ButtonDefaults.outlinedButtonColors(
                             contentColor = MaterialTheme.colorScheme.error
                         ),
