@@ -11,6 +11,7 @@ import java.util.Locale
 
 class InvalidImageFormatException : Exception()
 class InvalidFilePathException : Exception()
+class FileTooLargeException : Exception()
 
 enum class LocalFileCategory {
     PRODUCT_IMAGE,
@@ -32,12 +33,18 @@ class FileStorageHelper(private val context: Context) {
         const val PRODUCT_IMAGE_DIR = "product_images"
         private const val FILE_PREFIX = "payment_order_"
         private const val PRODUCT_FILE_PREFIX = "product_"
+        private const val BYTES_PER_KB = 1024L
+        private const val MAX_UPLOAD_SIZE_MB = 2L
+        private const val MAX_FILE_SIZE_BYTES = MAX_UPLOAD_SIZE_MB * BYTES_PER_KB * BYTES_PER_KB
         private const val MIME_JPEG = "image/jpeg"
         private const val MIME_JPG = "image/jpg"
         private const val MIME_PNG = "image/png"
         private const val EXT_JPG = "jpg"
         private const val EXT_JPEG = "jpeg"
         private const val EXT_PNG = "png"
+        private const val EXTENSION_SEPARATOR = '.'
+        private const val EMPTY_STRING = ""
+        private const val ZERO_INDEX = 0
 
         private val MIME_TO_EXT = mapOf(
             MIME_JPEG to EXT_JPG,
@@ -131,7 +138,7 @@ class FileStorageHelper(private val context: Context) {
             }
             val targetFile = File(
                 targetDir,
-                "${fileNamePrefix}${System.currentTimeMillis()}.$extension"
+                "${fileNamePrefix}${System.currentTimeMillis()}$EXTENSION_SEPARATOR$extension"
             )
 
             val inputStream = context.contentResolver.openInputStream(uri)
@@ -142,6 +149,12 @@ class FileStorageHelper(private val context: Context) {
                     input.copyTo(output)
                 }
             }
+
+            if (targetFile.length() > MAX_FILE_SIZE_BYTES) {
+                targetFile.delete()
+                return@withContext Result.failure(FileTooLargeException())
+            }
+
             Result.success(targetFile)
         } catch (e: Exception) {
             Result.failure(e)
@@ -153,7 +166,7 @@ class FileStorageHelper(private val context: Context) {
         MIME_TO_EXT[mimeType]?.let { return it }
 
         val displayName = queryDisplayName(uri) ?: return null
-        val ext = displayName.substringAfterLast('.', "").lowercase(Locale.ROOT)
+        val ext = displayName.substringAfterLast(EXTENSION_SEPARATOR, EMPTY_STRING).lowercase(Locale.ROOT)
         return when {
             ext == EXT_JPEG -> EXT_JPG
             ext in ALLOWED_EXT -> ext
@@ -171,7 +184,7 @@ class FileStorageHelper(private val context: Context) {
         )?.use { cursor ->
             if (cursor.moveToFirst()) {
                 val idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-                if (idx >= 0) cursor.getString(idx) else null
+                if (idx >= ZERO_INDEX) cursor.getString(idx) else null
             } else null
         }
     }
