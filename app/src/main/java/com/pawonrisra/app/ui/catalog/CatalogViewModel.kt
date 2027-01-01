@@ -9,6 +9,7 @@ import com.pawonrisra.app.data.remote.dto.ProductDto
 import com.pawonrisra.app.data.repository.CatalogRepository
 import com.pawonrisra.app.ui.util.UiText
 import com.pawonrisra.app.ui.util.toUiText
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -31,8 +32,12 @@ class CatalogViewModel(private val repository: CatalogRepository) : ViewModel() 
     private val _uiState = MutableStateFlow(CatalogUiState())
     val uiState: StateFlow<CatalogUiState> = _uiState.asStateFlow()
 
+    private var categoriesJob: Job? = null
+    private var productsJob: Job? = null
+
     fun loadCategories(search: String? = null) {
-        viewModelScope.launch {
+        categoriesJob?.cancel()
+        categoriesJob = viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             val result = repository.getCategories(search = search)
             _uiState.update { state ->
@@ -53,7 +58,8 @@ class CatalogViewModel(private val repository: CatalogRepository) : ViewModel() 
         categoryId: Int? = _uiState.value.selectedCategoryId,
         search: String = _uiState.value.searchQuery
     ) {
-        viewModelScope.launch {
+        productsJob?.cancel()
+        productsJob = viewModelScope.launch {
             _uiState.update {
                 it.copy(
                     isLoading = true,
@@ -171,6 +177,8 @@ class CatalogViewModel(private val repository: CatalogRepository) : ViewModel() 
     }
 
     fun clearState() {
+        categoriesJob?.cancel()
+        productsJob?.cancel()
         _uiState.value = CatalogUiState()
     }
 }
@@ -181,6 +189,10 @@ class CatalogViewModelFactory(private val repository: CatalogRepository) : ViewM
             @Suppress("UNCHECKED_CAST")
             return CatalogViewModel(repository) as T
         }
-        throw IllegalArgumentException("Unknown ViewModel class")
+        throw IllegalArgumentException(ERROR_UNKNOWN_VIEWMODEL)
+    }
+
+    companion object {
+        private const val ERROR_UNKNOWN_VIEWMODEL = "Unknown ViewModel class"
     }
 }
