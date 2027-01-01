@@ -14,15 +14,19 @@ import com.pawonrisra.app.data.remote.dto.ProductDto
 import com.pawonrisra.app.data.repository.CatalogRepository
 import com.pawonrisra.app.ui.util.UiText
 import com.pawonrisra.app.ui.util.toUiText
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.asRequestBody
+import java.io.File
 
 data class AdminProductUiState(
     val products: List<ProductDto> = emptyList(),
@@ -56,6 +60,10 @@ class AdminProductViewModel(
 
     companion object {
         private const val PART_PRODUCT_IMAGE = "image"
+        private const val JSON_ATTR_KEY = "attribute_key"
+        private const val JSON_ATTR_VALUE = "attribute_value"
+        private const val DECIMAL_SEPARATOR_COMMA = ","
+        private const val DECIMAL_SEPARATOR_DOT = "."
     }
 
     private val _uiState = MutableStateFlow(AdminProductUiState())
@@ -222,7 +230,9 @@ class AdminProductViewModel(
             _uiState.update { it.copy(formErrorMessage = UiText.Resource(R.string.error_product_name_empty)) }
             return
         }
-        val price = state.priceInput.trim().replace(",", ".").toDoubleOrNull()
+        val price = state.priceInput.trim()
+            .replace(DECIMAL_SEPARATOR_COMMA, DECIMAL_SEPARATOR_DOT)
+            .toDoubleOrNull()
         if (price == null || price <= 0.0) {
             _uiState.update { it.copy(formErrorMessage = UiText.Resource(R.string.error_product_price_invalid)) }
             return
@@ -258,8 +268,8 @@ class AdminProductViewModel(
                 }
                 else -> {
                     val obj = JsonObject()
-                    obj.addProperty("attribute_key", k)
-                    obj.addProperty("attribute_value", v)
+                    obj.addProperty(JSON_ATTR_KEY, k)
+                    obj.addProperty(JSON_ATTR_VALUE, v)
                     specArray.add(obj)
                 }
             }
@@ -275,82 +285,107 @@ class AdminProductViewModel(
         viewModelScope.launch {
             _uiState.update { it.copy(isSaving = true, formErrorMessage = null) }
 
-            val imagePart = state.selectedImageUri?.let { uri ->
-                val copyResult = fileStorageHelper.saveProductImageCopy(uri)
-                val savedFile = copyResult.getOrElse { err ->
-                    val errRes = if (err is InvalidImageFormatException) {
-                        R.string.error_product_image_format
-                    } else {
-                        R.string.error_product_image_save
+            var savedImageFile: File? = null
+            try {
+                val imagePart = state.selectedImageUri?.let { uri ->
+                    val copyResult = fileStorageHelper.saveProductImageCopy(uri)
+                    val savedFile = copyResult.getOrElse { err ->
+                        val errRes = if (err is InvalidImageFormatException) {
+                            R.string.error_product_image_format
+                        } else {
+                            R.string.error_product_image_save
+                        }
+                        _uiState.update {
+                            it.copy(isSaving = false, formErrorMessage = UiText.Resource(errRes))
+                        }
+                        return@launch
                     }
-                    _uiState.update {
-                        it.copy(isSaving = false, formErrorMessage = UiText.Resource(errRes))
-                    }
-                    return@launch
+                    savedImageFile = savedFile
+                    val mimeType = fileStorageHelper.getImageMimeType(savedFile)
+                    val requestBody = savedFile.asRequestBody(mimeType.toMediaTypeOrNull())
+                    MultipartBody.Part.createFormData(PART_PRODUCT_IMAGE, savedFile.name, requestBody)
                 }
-                val mimeType = fileStorageHelper.getImageMimeType(savedFile)
-                val requestBody = savedFile.asRequestBody(mimeType.toMediaTypeOrNull())
-                MultipartBody.Part.createFormData(PART_PRODUCT_IMAGE, savedFile.name, requestBody)
-            }
 
-            val result = if (editing == null) {
-                repository.createProduct(
-                    categoryId = categoryId,
-                    name = name,
-                    description = state.descriptionInput,
-                    price = price,
-                    stock = stock,
-                    minStock = minStock,
-                    attributesJson = attributesJson,
-                    imagePart = imagePart
-                )
-            } else {
-                repository.updateProduct(
-                    id = editing.id,
-                    categoryId = categoryId,
-                    name = name,
-                    description = state.descriptionInput,
-                    price = price,
-                    stock = stock,
-                    minStock = minStock,
-                    attributesJson = attributesJson,
-                    imagePart = imagePart
-                )
-            }
+                val result = if (editing == null) {
+                    repository.createProduct(
+                        categoryId = categoryId,
+                        name = name,
+                        description = state.descriptionInput,
+                        price = price,
+                        stock = stock,
+                        minStock = minStock,
+                        attributesJson = attributesJson,
+                        imagePart = imagePart
+                    )
+                } else {
+                    repository.updateProduct(
+                        id = editing.id,
+                        categoryId = categoryId,
+                        name = name,
+                        description = state.descriptionInput,
+                        price = price,
+                        stock = stock,
+                        minStock = minStock,
+                        attributesJson = attributesJson,
+                        imagePart = imagePart
+                    )
+                }
 
-            result.fold(
-                onSuccess = {
-                    val successRes = if (editing == null) {
-                        R.string.success_product_create
-                    } else {
-                        R.string.success_product_update
+                result.fold(
+                    onSuccess = {
+                        val successRes = if (editing == null) {
+                            R.string.success_product_create
+                        } else {
+                            R.string.success_product_update
+                        }
+                        _uiState.update {
+                            it.copy(
+                                isSaving = false,
+                                showFormDialog = false,
+                                editingProduct = null,
+                                selectedImageUri = null,
+                                selectedImageName = null,
+                                successMessage = UiText.Resource(successRes)
+                            )
+                        }
+                        loadProducts()
+                    },
+                    onFailure = { err ->
+                        savedImageFile?.let { fileStorageHelper.deleteSavedFile(it) }
+                        val fallbackRes = if (editing == null) {
+                            R.string.error_product_create
+                        } else {
+                            R.string.error_product_update
+                        }
+                        _uiState.update {
+                            it.copy(
+                                isSaving = false,
+                                formErrorMessage = err.toUiText(fallbackRes)
+                            )
+                        }
                     }
-                    _uiState.update {
-                        it.copy(
-                            isSaving = false,
-                            showFormDialog = false,
-                            editingProduct = null,
-                            selectedImageUri = null,
-                            selectedImageName = null,
-                            successMessage = UiText.Resource(successRes)
-                        )
-                    }
-                    loadProducts()
-                },
-                onFailure = { err ->
-                    val fallbackRes = if (editing == null) {
-                        R.string.error_product_create
-                    } else {
-                        R.string.error_product_update
-                    }
-                    _uiState.update {
-                        it.copy(
-                            isSaving = false,
-                            formErrorMessage = err.toUiText(fallbackRes)
-                        )
+                )
+            } catch (e: CancellationException) {
+                savedImageFile?.let { file ->
+                    withContext(NonCancellable) {
+                        fileStorageHelper.deleteSavedFile(file)
                     }
                 }
-            )
+                throw e
+            } catch (e: Exception) {
+                savedImageFile?.let { fileStorageHelper.deleteSavedFile(it) }
+                val fallbackRes = if (editing == null) {
+                    R.string.error_product_create
+                } else {
+                    R.string.error_product_update
+                }
+                _uiState.update {
+                    it.copy(
+                        isSaving = false,
+                        formErrorMessage = e.toUiText(fallbackRes)
+                    )
+                }
+            }
         }
     }
 
@@ -405,6 +440,10 @@ class AdminProductViewModelFactory(
             @Suppress("UNCHECKED_CAST")
             return AdminProductViewModel(repository, fileStorageHelper) as T
         }
-        throw IllegalArgumentException("Unknown ViewModel class")
+        throw IllegalArgumentException(ERROR_UNKNOWN_VIEWMODEL)
+    }
+
+    companion object {
+        private const val ERROR_UNKNOWN_VIEWMODEL = "Unknown ViewModel class"
     }
 }
