@@ -116,6 +116,7 @@
     <string name="error_product_load">Gagal memuat produk</string>
     <string name="error_product_delete">Gagal menghapus produk</string>
     <string name="success_product_delete">Produk berhasil dihapus</string>
+    <string name="error_image_too_large">Ukuran file maksimal 2 MB.</string>
 
     <string name="success_cart_added">%1$s ditambahkan ke keranjang</string>
     <string name="error_product_out_of_stock">Stok produk sedang habis</string>
