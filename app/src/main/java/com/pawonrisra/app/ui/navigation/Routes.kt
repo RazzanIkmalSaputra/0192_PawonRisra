@@ -5,8 +5,12 @@ object Routes {
     const val CUSTOMER_GRAPH = "customer_graph"
     const val ADMIN_GRAPH = "admin_graph"
 
+    const val SPLASH = "splash"
     const val LOGIN = "login"
     const val REGISTER = "register"
+    const val PROFILE = "profile"
+    const val SAVED_FILES = "saved_files"
+
     const val CUSTOMER_HOME = "customer_home"
     const val PRODUCT_DETAIL = "product_detail"
     const val CART_ORDER = "cart_order"
