@@ -309,4 +309,32 @@
     <string name="admin_users_error_update">Gagal memperbarui status pengguna.</string>
     <string name="admin_users_error_delete">Gagal menghapus akun pengguna.</string>
 
+    <!-- Splash, Sesi, Profil, & Berkas Tersimpan (Week 3 Day 3) -->
+    <string name="splash_tagline">Camilan Rumahan Segar &amp; Gurih</string>
+    <string name="session_expired_message">Sesi Anda telah berakhir, silakan login kembali</string>
+
+    <string name="role_admin">Admin</string>
+    <string name="role_customer">Customer</string>
+
+    <string name="profile_title">Profil</string>
+    <string name="profile_name_label">Nama Lengkap</string>
+    <string name="profile_email_label">Email</string>
+    <string name="profile_role_label">Peran Akun</string>
+    <string name="profile_saved_files_title">Berkas Tersimpan</string>
+    <string name="profile_saved_files_desc">Lihat pratinjau dan kelola foto produk serta bukti transfer lokal</string>
+
+    <string name="saved_files_title">Berkas Tersimpan</string>
+    <string name="saved_files_filter_all">Semua</string>
+    <string name="saved_files_category_product">Foto Produk</string>
+    <string name="saved_files_category_payment">Bukti Transfer</string>
+    <string name="saved_files_empty">Belum ada berkas gambar yang tersimpan di perangkat</string>
+    <string name="saved_files_delete_title">Hapus Berkas Lokal</string>
+    <string name="saved_files_delete_message">Yakin ingin menghapus berkas %1$s dari perangkat?</string>
+    <string name="saved_files_deleted_success">Berkas lokal berhasil dihapus</string>
+    <string name="saved_files_error_load">Gagal memuat daftar berkas lokal</string>
+    <string name="saved_files_error_delete">Gagal menghapus berkas lokal</string>
+    <string name="saved_files_size_mb">%1$.1f MB</string>
+    <string name="saved_files_size_kb">%1$.1f KB</string>
+    <string name="saved_files_size_bytes">%1$d B</string>
+    <string name="saved_files_meta_format">%1$s • %2$s</string>
 </resources>
