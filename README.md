@@ -14,7 +14,7 @@ Berikut adalah linimasa pengembangan proyek Pawon Risra yang direkonstruksi seca
 - **State Management Katalog**: Pembuatan `CatalogViewModel` dan `CatalogUiState` dengan `StateFlow` untuk mengelola daftar kategori, produk, filter kategori, pencarian, detail produk, serta aksi tambah/hapus data (`7f71f82`).
 - **Antarmuka Katalog Produk (Customer)**: Penambahan dependensi `material-icons-extended` di `libs.versions.toml` dan `app/build.gradle.kts`, serta implementasi `CustomerCatalogScreen` dengan fitur pencarian real-time, filter kategori (`FilterChip`), pemuatan gambar produk via Coil (`AsyncImage`), format harga Rupiah, dan informasi stok (`592027d`, `0316aab`, `bdd65d9`, `9f4192b`).
 
-📅 ### Minggu 3 (29–31 Desember 2026)
+📅 ### Minggu 3 (29–1 Desember 2026)
 - **API, Data & Utilitas**:
   - Respons dibungkus `ApiDataResponse`, ditambah pencarian, `min_stock`, dan `attributes`; `getProductById` dihapus (`337b0d0`, `4a5a3d0`, `89e7d92`, `21998a8`).
   - `RetrofitClient` memakai `BuildConfig.BASE_URL`, logging mengikuti mode debug, dan tersedia `buildImageUrl` (`a23ad6e`, `fb6c0b5`, `ab82d7f`).
@@ -40,9 +40,19 @@ Berikut adalah linimasa pengembangan proyek Pawon Risra yang direkonstruksi seca
   - **Dashboard Admin**: `AdminDashboardViewModel` (`5f99d3a`, `f96fe2f`) dan `AdminDashboardScreen` (`cacff63`, `85d8447`).
   - **Kelola Kategori**: `AdminCategoryViewModel` (`7afbaac`, `4a87437`) dan `AdminCategoriesScreen` (`d82307c`, `f265372`).
   - **Kelola Produk**: `AdminProductViewModel` (`518ed25`, `d2de837`) dan `AdminProductsScreen` (`1a540fd`, `f93fa10`).
-  - **Kelola Stok**: `AdminStockViewModel` (`e20a1a0`, `264b1d2`), `AdminStockScreen` (`bd5e17a`, `99cde7c`), serta integrasi navigasi stok & `AdminStockViewModelFactory` di `MainActivity` *(hash commit belum tercantum)*.
+  - **Kelola Stok**: `AdminStockViewModel` (`e20a1a0`, `264b1d2`), `AdminStockScreen` (`bd5e17a`, `99cde7c`), serta integrasi navigasi stok & `AdminStockViewModelFactory` di `MainActivity` (`68f47b2`).
   - Penambahan string resource fitur Kelola Pesanan dan Kelola Pengguna Admin (`2afe689`, `ec479a5`), string fallback error (`f286fb2`), serta string resource baru (`f1fab60`) di `strings.xml`.
   - Pembaruan `OrderModels` (`UpdateOrderStatusRequest`, `OrderUserDto`, dan field `user` opsional pada `OrderDto`) (`c51642d`), pembuatan `UserModels` (`cdfe705`, `2b17466`), penambahan endpoint pembaruan status/hapus pesanan dan CRUD pengguna admin di `ApiService` (`73c1ad1`), penambahan `updateOrderStatus` dan `deleteOrder` di `OrderRepository` (`8256ef9`), serta implementasi `UserRepository` (`a9e1581`, `da20bdf`).
   - **Kelola Pesanan**: `AdminOrderViewModel` & `AdminOrderViewModelFactory` (`d9f2e22`, `d8d0121`), `AdminOrdersScreen` dengan filter status, pratinjau bukti bayar, dan aksi status (`5381b1a`, `72ba0f4`), serta penggantian `stringResource` dan penambahan `orderStatusLabel` (`568b5ab`).
-  - **Kelola Pengguna**: `AdminUserViewModel` (`40f3087`, `fdf334e`), `AdminUsersScreen` dengan proteksi akun aktif saat login (`ee90da2`, `c4bf71e`), serta penggunaan string resource untuk teks UI *(hash commit belum tercantum)*.
+  - **Kelola Pengguna**: `AdminUserViewModel` (`40f3087`, `fdf334e`), `AdminUsersScreen` dengan proteksi akun aktif saat login (`ee90da2`, `c4bf71e`), serta penggunaan string resource untuk teks UI (`bd6968b`).
   - Integrasi navigasi rute `ADMIN_ORDERS` dan `ADMIN_USERS` di `Routes` (`8473860`), penghubungan menu di `AdminDashboardScreen` (`3214b67`), serta integrasi beserta `ViewModelFactory` di `MainActivity` (`281d166`).
+- **Splash Screen, Refresh Token, Profil, Berkas Tersimpan & Refactoring**:
+  - Penambahan `TokenAuthenticator` dengan refresh token otomatis, retry request, dan penanganan sesi kedaluwarsa di `RetrofitClient` (`62cea38`, `e2c128f`, `ac8d8e9`), serta pembaruan `TokenManager` untuk penyimpanan sesi, info pengguna, dan pembaruan access token (`51b874f`).
+  - Penambahan dan implementasi `SplashScreen` dengan validasi sesi serta navigasi berbasis peran (`9fed3dc`, `4ee42ab`).
+  - Penambahan dan implementasi `ProfileScreen` dengan info pengguna, navigasi berkas tersimpan, dan logout (`2b56381`, `d1a5ffb`), serta tombol profil di `AdminDashboardScreen` (`bd7c4fd`).
+  - Penambahan fungsi daftar/hapus file dan model pendukung di `FileStorageHelper` (`61f2004`), serta `SavedFilesViewModel` (`7a5e0cf`, `551a99b`) dan `SavedFilesScreen` dengan filter kategori, pratinjau, hapus file, dan pemakaian `formatFileDate` (`2a26490`, `849de6c`, `24ea687`).
+  - Penambahan rute `SPLASH`, `PROFILE`, dan `SAVED_FILES` di `Routes.kt` (`8c2685c`), integrasi navigasi serta penanganan sesi kedaluwarsa dan logout di `MainActivity` (`79104ed`), serta penambahan string resource splash, sesi, profil, berkas tersimpan (`6f2b1be`), dan `stock_product_option_format` (`b5bb54d`).
+  - Penambahan `formatShortDate` dan `formatFileDate` serta ekstraksi `parseIsoInstant` di `FormatUtil` (`a781d25`), penggunaan `formatRupiah` dan `formatShortDate` di `AdminComponents` (`fd9e929`), serta pembersihan file gambar saat error di `AdminProductViewModel` (`1fadf1d`).
+  - Pengelolaan job coroutine dan ekstraksi konstanta pesan error (`6fc18ec`, `ad595a7`), serta penghapusan fungsi `addCategory`, `deleteCategory`, dan `deleteProduct` di `CatalogViewModel` (`bb7be49`).
+  - Pembersihan file bukti pembayaran saat upload gagal/dibatalkan (`42d6769`), serta implementasi search debounce, pencegahan aksi duplikat, dan pembersihan state di `OrderViewModel` (`52de863`).
+  - Perbaikan state pencarian dan logika tombol di `CustomerOrdersScreen` (`4374fd5`), penambahan label jenis mutasi stok dan pembaruan format pilihan produk di `AdminStockScreen` (`97f1e3f`), serta penggunaan `ProductDto.DEFAULT_MIN_STOCK` di `StockRepository` (`8af1412`).
