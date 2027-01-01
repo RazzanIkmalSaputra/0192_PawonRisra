@@ -50,7 +50,7 @@ class CatalogRepository(private val apiService: ApiService) {
             CategoryRequest(
                 name = name.trim(),
                 description = description?.trim()?.takeIf { it.isNotBlank() },
-                extraAttributes = extraAttributes?.takeIf { it.isNotEmpty() }
+                extraAttributes = extraAttributes ?: emptyMap<String, String>()
             )
         )
     }
