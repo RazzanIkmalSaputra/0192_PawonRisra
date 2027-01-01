@@ -44,6 +44,7 @@ import com.pawonrisra.app.ui.auth.AuthViewModel
 import com.pawonrisra.app.ui.auth.AuthViewModelFactory
 import com.pawonrisra.app.ui.auth.LoginScreen
 import com.pawonrisra.app.ui.auth.RegisterScreen
+import com.pawonrisra.app.ui.auth.SplashScreen
 import com.pawonrisra.app.ui.catalog.CatalogViewModel
 import com.pawonrisra.app.ui.catalog.CatalogViewModelFactory
 import com.pawonrisra.app.ui.catalog.CustomerCatalogScreen
@@ -54,6 +55,10 @@ import com.pawonrisra.app.ui.order.CartOrderScreen
 import com.pawonrisra.app.ui.order.CustomerOrdersScreen
 import com.pawonrisra.app.ui.order.OrderViewModel
 import com.pawonrisra.app.ui.order.OrderViewModelFactory
+import com.pawonrisra.app.ui.profile.ProfileScreen
+import com.pawonrisra.app.ui.profile.SavedFilesScreen
+import com.pawonrisra.app.ui.profile.SavedFilesViewModel
+import com.pawonrisra.app.ui.profile.SavedFilesViewModelFactory
 import com.pawonrisra.app.ui.theme.PawonRisraTheme
 
 class MainActivity : ComponentActivity() {
@@ -61,6 +66,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         val tokenManager = TokenManager(applicationContext)
+        RetrofitClient.configure(tokenManager)
         val fileStorageHelper = FileStorageHelper(applicationContext)
 
         val authRepository = AuthRepository(RetrofitClient.apiService, tokenManager)
@@ -74,6 +80,8 @@ class MainActivity : ComponentActivity() {
 
         val stockRepository = StockRepository(RetrofitClient.apiService)
         val userRepository = UserRepository(RetrofitClient.apiService)
+
+        val savedFilesViewModelFactory = SavedFilesViewModelFactory(fileStorageHelper)
 
         val adminDashboardViewModelFactory = AdminDashboardViewModelFactory(
             orderRepository = orderRepository,
@@ -99,6 +107,8 @@ class MainActivity : ComponentActivity() {
                 val authViewModel: AuthViewModel = viewModel(factory = authViewModelFactory)
                 val catalogViewModel: CatalogViewModel = viewModel(factory = catalogViewModelFactory)
                 val orderViewModel: OrderViewModel = viewModel(factory = orderViewModelFactory)
+                val savedFilesViewModel: SavedFilesViewModel =
+                    viewModel(factory = savedFilesViewModelFactory)
 
                 val adminDashboardViewModel: AdminDashboardViewModel =
                     viewModel(factory = adminDashboardViewModelFactory)
@@ -115,13 +125,86 @@ class MainActivity : ComponentActivity() {
 
                 val userName by authViewModel.userName.collectAsState(initial = null)
                 val currentUserEmail by tokenManager.userEmail.collectAsState(initial = null)
+                val userRole by tokenManager.userRole.collectAsState(initial = null)
                 val catalogUiState by catalogViewModel.uiState.collectAsState()
                 val orderUiState by orderViewModel.uiState.collectAsState()
+                val sessionExpiredMessage = stringResource(R.string.session_expired_message)
+
+                val performLogout: () -> Unit = {
+                    adminDashboardViewModel.clearState()
+                    adminCategoryViewModel.clearState()
+                    adminProductViewModel.clearState()
+                    adminStockViewModel.clearState()
+                    adminOrderViewModel.clearState()
+                    adminUserViewModel.clearState()
+                    savedFilesViewModel.clearState()
+                    catalogViewModel.clearState()
+                    orderViewModel.clearState()
+                    authViewModel.logout()
+                    navController.navigate(Routes.AUTH_GRAPH) {
+                        popUpTo(navController.graph.id) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                }
+
+                LaunchedEffect(Unit) {
+                    RetrofitClient.sessionExpired.collect {
+                        val currentRoute = navController.currentBackStackEntry?.destination?.route
+                        if (currentRoute != Routes.LOGIN &&
+                            currentRoute != Routes.REGISTER &&
+                            currentRoute != Routes.SPLASH
+                        ) {
+                            Toast.makeText(context, sessionExpiredMessage, Toast.LENGTH_SHORT).show()
+                            performLogout()
+                        }
+                    }
+                }
 
                 NavHost(
                     navController = navController,
-                    startDestination = Routes.AUTH_GRAPH
+                    startDestination = Routes.SPLASH
                 ) {
+                    composable(Routes.SPLASH) {
+                        SplashScreen(
+                            tokenManager = tokenManager,
+                            onSessionValid = { role ->
+                                val targetGraph = if (role.equals(UserRoles.ADMIN, ignoreCase = true)) {
+                                    Routes.ADMIN_GRAPH
+                                } else {
+                                    Routes.CUSTOMER_GRAPH
+                                }
+                                navController.navigate(targetGraph) {
+                                    popUpTo(Routes.SPLASH) { inclusive = true }
+                                }
+                            },
+                            onSessionEmpty = {
+                                navController.navigate(Routes.AUTH_GRAPH) {
+                                    popUpTo(Routes.SPLASH) { inclusive = true }
+                                }
+                            }
+                        )
+                    }
+
+                    composable(Routes.PROFILE) {
+                        ProfileScreen(
+                            name = userName.orEmpty(),
+                            email = currentUserEmail.orEmpty(),
+                            role = userRole.orEmpty(),
+                            onNavigateSavedFiles = {
+                                navController.navigate(Routes.SAVED_FILES)
+                            },
+                            onLogout = performLogout,
+                            onBack = { navController.popBackStack() }
+                        )
+                    }
+
+                    composable(Routes.SAVED_FILES) {
+                        SavedFilesScreen(
+                            viewModel = savedFilesViewModel,
+                            onBack = { navController.popBackStack() }
+                        )
+                    }
+
                     // Grafik Navigasi Umum (Autentikasi)
                     navigation(
                         startDestination = Routes.LOGIN,
@@ -195,20 +278,10 @@ class MainActivity : ComponentActivity() {
                                 onNavigateUsers = {
                                     navController.navigate(Routes.ADMIN_USERS)
                                 },
-                                onLogout = {
-                                    adminDashboardViewModel.clearState()
-                                    adminCategoryViewModel.clearState()
-                                    adminProductViewModel.clearState()
-                                    adminStockViewModel.clearState()
-                                    adminOrderViewModel.clearState()
-                                    adminUserViewModel.clearState()
-                                    catalogViewModel.clearState()
-                                    orderViewModel.clearState()
-                                    authViewModel.logout()
-                                    navController.navigate(Routes.AUTH_GRAPH) {
-                                        popUpTo(Routes.ADMIN_GRAPH) { inclusive = true }
-                                    }
-                                }
+                                onNavigateProfile = {
+                                    navController.navigate(Routes.PROFILE)
+                                },
+                                onLogout = performLogout
                             )
                         }
 
@@ -294,14 +367,10 @@ class MainActivity : ComponentActivity() {
                                 onOrdersClick = {
                                     navController.navigate(Routes.CUSTOMER_ORDERS)
                                 },
-                                onLogout = {
-                                    orderViewModel.clearState()
-                                    catalogViewModel.clearState()
-                                    authViewModel.logout()
-                                    navController.navigate(Routes.AUTH_GRAPH) {
-                                        popUpTo(Routes.CUSTOMER_GRAPH) { inclusive = true }
-                                    }
-                                }
+                                onProfileClick = {
+                                    navController.navigate(Routes.PROFILE)
+                                },
+                                onLogout = performLogout
                             )
                         }
 
