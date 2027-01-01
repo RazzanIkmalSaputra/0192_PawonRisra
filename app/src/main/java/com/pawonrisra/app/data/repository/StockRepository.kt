@@ -19,6 +19,40 @@ import retrofit2.Response
 
 class StockRepository(private val apiService: ApiService) {
 
+    companion object {
+        private const val EMPTY_TEXT = ""
+        private const val DEFAULT_INT = 0
+        private const val KEY_MOVEMENTS = "movements"
+        private const val KEY_STOCK_MOVEMENTS = "stock_movements"
+        private const val KEY_HISTORY = "history"
+        private const val KEY_ITEMS = "items"
+        private const val KEY_PRODUCTS = "products"
+        private const val KEY_STOCKS = "stocks"
+        private const val KEY_STOCK_SUMMARY = "stock_summary"
+        private const val KEY_ID = "id"
+        private const val KEY_PRODUCT = "product"
+        private const val KEY_PRODUCT_CAPITAL = "Product"
+        private const val KEY_PRODUCT_ID = "product_id"
+        private const val KEY_PRODUCT_ID_CAMEL = "productId"
+        private const val KEY_PRODUCT_NAME = "product_name"
+        private const val KEY_PRODUCT_NAME_CAMEL = "productName"
+        private const val KEY_NAME = "name"
+        private const val KEY_TYPE = "type"
+        private const val KEY_QUANTITY = "quantity"
+        private const val KEY_NOTES = "notes"
+        private const val KEY_EXTRA_ATTRIBUTES = "extra_attributes"
+        private const val KEY_EXTRA_ATTRIBUTES_CAMEL = "extraAttributes"
+        private const val KEY_CREATED_AT = "created_at"
+        private const val KEY_CREATED_AT_CAMEL = "createdAt"
+        private const val KEY_CATEGORY = "category"
+        private const val KEY_CATEGORY_CAPITAL = "Category"
+        private const val KEY_STOCK = "stock"
+        private const val KEY_MIN_STOCK = "min_stock"
+        private const val KEY_MIN_STOCK_CAMEL = "minStock"
+        private const val KEY_CATEGORY_NAME = "category_name"
+        private const val KEY_CATEGORY_NAME_CAMEL = "categoryName"
+    }
+
     suspend fun getStockMovements(search: String? = null): Result<StockOverviewResult> {
         return try {
             val response = apiService.getStockMovements(
@@ -65,7 +99,7 @@ class StockRepository(private val apiService: ApiService) {
         apiService.updateStockMovement(
             id = id,
             request = UpdateStockMovementRequest(
-                notes = notes?.trim()?.takeIf { it.isNotBlank() },
+                notes = notes?.trim() ?: EMPTY_TEXT,
                 minStock = minStock
             )
         )
@@ -120,8 +154,17 @@ class StockRepository(private val apiService: ApiService) {
         }
         if (element.isJsonObject) {
             val obj = element.asJsonObject
-            val movementsArray = obj.optArray("movements", "stock_movements", "history", "items")
-            val productsArray = obj.optArray("products", "stocks", "stock_summary")
+            val movementsArray = obj.optArray(
+                KEY_MOVEMENTS,
+                KEY_STOCK_MOVEMENTS,
+                KEY_HISTORY,
+                KEY_ITEMS
+            )
+            val productsArray = obj.optArray(
+                KEY_PRODUCTS,
+                KEY_STOCKS,
+                KEY_STOCK_SUMMARY
+            )
             return StockOverviewResult(
                 products = productsArray?.let(::parseProductsArray).orEmpty(),
                 movements = movementsArray?.let(::parseMovementsArray).orEmpty()
@@ -134,22 +177,22 @@ class StockRepository(private val apiService: ApiService) {
         array.mapNotNull { item ->
             if (!item.isJsonObject) return@mapNotNull null
             val obj = item.asJsonObject
-            val id = obj.optInt("id") ?: return@mapNotNull null
-            val productObj = obj.optObject("product", "Product")
-            val productId = obj.optInt("product_id", "productId")
-                ?: productObj?.optInt("id")
-                ?: 0
-            val productName = obj.optString("product_name", "productName")
-                ?: productObj?.optString("name")
+            val id = obj.optInt(KEY_ID) ?: return@mapNotNull null
+            val productObj = obj.optObject(KEY_PRODUCT, KEY_PRODUCT_CAPITAL)
+            val productId = obj.optInt(KEY_PRODUCT_ID, KEY_PRODUCT_ID_CAMEL)
+                ?: productObj?.optInt(KEY_ID)
+                ?: DEFAULT_INT
+            val productName = obj.optString(KEY_PRODUCT_NAME, KEY_PRODUCT_NAME_CAMEL)
+                ?: productObj?.optString(KEY_NAME)
             StockMovementDto(
                 id = id,
                 productId = productId,
                 productName = productName,
-                type = obj.optString("type").orEmpty(),
-                quantity = obj.optInt("quantity") ?: 0,
-                notes = obj.optString("notes"),
-                extraAttributes = obj.optAttributes("extra_attributes", "extraAttributes"),
-                createdAt = obj.optString("created_at", "createdAt")
+                type = obj.optString(KEY_TYPE).orEmpty(),
+                quantity = obj.optInt(KEY_QUANTITY) ?: DEFAULT_INT,
+                notes = obj.optString(KEY_NOTES),
+                extraAttributes = obj.optAttributes(KEY_EXTRA_ATTRIBUTES, KEY_EXTRA_ATTRIBUTES_CAMEL),
+                createdAt = obj.optString(KEY_CREATED_AT, KEY_CREATED_AT_CAMEL)
             )
         }
 
@@ -157,15 +200,15 @@ class StockRepository(private val apiService: ApiService) {
         array.mapNotNull { item ->
             if (!item.isJsonObject) return@mapNotNull null
             val obj = item.asJsonObject
-            val id = obj.optInt("id") ?: return@mapNotNull null
-            val categoryObj = obj.optObject("category", "Category")
+            val id = obj.optInt(KEY_ID) ?: return@mapNotNull null
+            val categoryObj = obj.optObject(KEY_CATEGORY, KEY_CATEGORY_CAPITAL)
             StockProductSummaryDto(
                 id = id,
-                name = obj.optString("name").orEmpty(),
-                stock = obj.optInt("stock") ?: 0,
-                minStock = obj.optInt("min_stock", "minStock") ?: ProductDto.DEFAULT_MIN_STOCK,
-                categoryName = obj.optString("category_name", "categoryName")
-                    ?: categoryObj?.optString("name")
+                name = obj.optString(KEY_NAME).orEmpty(),
+                stock = obj.optInt(KEY_STOCK) ?: DEFAULT_INT,
+                minStock = obj.optInt(KEY_MIN_STOCK, KEY_MIN_STOCK_CAMEL) ?: ProductDto.DEFAULT_MIN_STOCK,
+                categoryName = obj.optString(KEY_CATEGORY_NAME, KEY_CATEGORY_NAME_CAMEL)
+                    ?: categoryObj?.optString(KEY_NAME)
             )
         }
 
