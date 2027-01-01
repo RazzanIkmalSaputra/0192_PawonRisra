@@ -27,9 +27,8 @@ import com.google.gson.JsonElement
 import com.google.gson.JsonParser
 import com.pawonrisra.app.R
 import com.pawonrisra.app.data.remote.dto.toDisplayPairs
-import java.text.DecimalFormat
-import java.text.DecimalFormatSymbols
-import java.util.Locale
+import com.pawonrisra.app.ui.util.formatRupiah
+import com.pawonrisra.app.ui.util.formatShortDate
 
 data class KeyValueInput(
     val id: Long,
@@ -37,21 +36,9 @@ data class KeyValueInput(
     val value: String = ""
 )
 
-internal fun formatRupiahIdr(amount: Double): String {
-    val symbols = DecimalFormatSymbols(Locale.forLanguageTag("id-ID")).apply {
-        groupingSeparator = '.'
-        decimalSeparator = ','
-    }
-    val formatter = DecimalFormat("#,##0", symbols)
-    return "Rp${formatter.format(amount.toLong())}"
-}
+internal fun formatRupiahIdr(amount: Double): String = formatRupiah(amount)
 
-internal fun formatIsoDateShort(raw: String?): String? {
-    return raw?.trim()
-        ?.takeIf { it.isNotBlank() }
-        ?.substringBefore("T")
-        ?.substringBefore(" ")
-}
+internal fun formatIsoDateShort(raw: String?): String? = formatShortDate(raw)
 
 internal fun parseExtraAttributes(raw: Any?): List<Pair<String, String>> {
     if (raw == null) return emptyList()
