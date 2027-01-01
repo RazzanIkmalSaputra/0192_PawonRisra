@@ -43,6 +43,12 @@ class TokenManager(private val context: Context) {
         }
     }
 
+    suspend fun updateAccessToken(accessToken: String) {
+        context.dataStore.edit { prefs ->
+            prefs[ACCESS_TOKEN_KEY] = accessToken
+        }
+    }
+
     suspend fun clearSession() {
         context.dataStore.edit { it.clear() }
     }
