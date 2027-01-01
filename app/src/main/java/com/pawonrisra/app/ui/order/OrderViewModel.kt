@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.pawonrisra.app.R
 import com.pawonrisra.app.data.local.FileStorageHelper
+import com.pawonrisra.app.data.local.FileTooLargeException
 import com.pawonrisra.app.data.local.InvalidImageFormatException
 import com.pawonrisra.app.data.remote.dto.OrderDto
 import com.pawonrisra.app.data.remote.dto.OrderItemRequest
@@ -300,10 +301,10 @@ class OrderViewModel(
             try {
                 val saveResult = fileStorageHelper.savePaymentProofCopy(orderId, imageUri)
                 savedFile = saveResult.getOrElse { err ->
-                    val msg = if (err is InvalidImageFormatException) {
-                        UiText.Resource(R.string.error_payment_proof_format)
-                    } else {
-                        UiText.Resource(R.string.error_payment_proof_save)
+                    val msg = when (err) {
+                        is InvalidImageFormatException -> UiText.Resource(R.string.error_payment_proof_format)
+                        is FileTooLargeException -> UiText.Resource(R.string.error_image_too_large)
+                        else -> UiText.Resource(R.string.error_payment_proof_save)
                     }
                     _uiState.update { it.copy(uploadingOrderId = null, errorMessage = msg) }
                     return@launch
